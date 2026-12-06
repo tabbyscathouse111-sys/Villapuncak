@@ -12,7 +12,7 @@ jobs:
       - name: Checkout repository
         uses: actions/checkout@v4
 
-      - name: Setup Node.js
+      - name: Setup Node.js 20
         uses: actions/setup-node@v4
         with:
           node-version: '20'
@@ -23,7 +23,7 @@ jobs:
           distribution: 'temurin'
           java-version: '17'
 
-      - name: Prepare Web Assets for Admin Villa
+      - name: Prepare Web Assets & Capacitor Config for Admin Villa
         run: |
           mkdir -p www
           if [ -f "staff-admin.html" ]; then
@@ -31,14 +31,32 @@ jobs:
           elif [ -f "index.html" ]; then
             cp index.html www/index.html
           fi
+          cat << 'EOF' > package.json
+          {
+            "name": "admin-villa-app",
+            "version": "1.0.0",
+            "dependencies": {
+              "@capacitor/core": "^7.0.0",
+              "@capacitor/android": "^7.0.0"
+            },
+            "devDependencies": {
+              "@capacitor/cli": "^7.0.0"
+            }
+          }
+          EOF
+          cat << 'EOF' > capacitor.config.json
+          {
+            "appId": "com.adminvilla.app",
+            "appName": "Admin Villa",
+            "webDir": "www"
+          }
+          EOF
 
-      - name: Init & Sync Capacitor Android (com.adminvilla.app)
+      - name: Install Capacitor v7 & Sync Android (Node 20 Safe)
         run: |
-          npm init -y
-          npm install @capacitor/core @capacitor/cli @capacitor/android
-          npx cap init "Admin Villa" "com.adminvilla.app" --web-dir=www
-          npx cap add android
-          npx cap sync android
+          npm install --no-audit --no-fund
+          ./node_modules/.bin/cap add android
+          ./node_modules/.bin/cap sync android
 
       - name: Assemble Debug APK
         run: |
