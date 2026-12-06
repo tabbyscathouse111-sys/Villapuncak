@@ -1,0 +1,321 @@
+<meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=5.0">
+    <meta name="theme-color" content="#059669">
+    <title>PuncakStay — Booking Villa Online Real-Time</title>
+    <style>
+        :root {
+            --bg-body: #f3f6f9; --bg-surface: #ffffff; --bg-surface-alt: #f8fafc;
+            --border-color: rgba(203, 213, 225, 0.75); --border-strong: #cbd5e1;
+            --text-main: #0f172a; --text-sub: #475569; --text-muted: #64748b;
+            --primary: #059669; --primary-hover: #047857; --primary-soft: rgba(16, 185, 129, 0.12); --primary-text: #065f46;
+            --wa: #16a34a; --wa-soft: rgba(22, 163, 74, 0.12);
+            --danger: #e11d48; --danger-soft: rgba(225, 29, 72, 0.12); --danger-border: rgba(225, 29, 72, 0.35);
+            --amber: #d97706; --amber-soft: rgba(217, 119, 6, 0.14);
+        }
+        * { box-sizing: border-box; margin: 0; padding: 0; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; }
+        body { background: var(--bg-body); color: var(--text-main); line-height: 1.5; }
+        button, input, select { font: inherit; }
+        button { cursor: pointer; border: none; background: none; }
+        img { max-width: 100%; display: block; }
+        .hidden { display: none !important; }
+        .container { max-width: 1200px; margin: 0 auto; padding: 0 16px; }
+        .site-header { position: sticky; top: 0; z-index: 40; background: rgba(255,255,255,0.92); backdrop-filter: blur(12px); border-bottom: 1px solid var(--border-color); }
+        .header-bar { display: flex; align-items: center; justify-content: space-between; gap: 10px; padding: 12px 0; }
+        .brand { display: flex; align-items: center; gap: 10px; text-decoration: none; color: inherit; }
+        .brand-mark { width: 38px; height: 38px; border-radius: 10px; background: linear-gradient(135deg, #10b981, #047857); color: #fff; font-weight: 900; display: flex; align-items: center; justify-content: center; }
+        .btn { display: inline-flex; align-items: center; justify-content: center; gap: 6px; padding: 9px 14px; border-radius: 12px; font-size: 0.82rem; font-weight: 700; text-decoration: none; }
+        .btn-sm { padding: 7px 12px; font-size: 0.77rem; border-radius: 10px; }
+        .btn-primary { background: var(--primary); color: #fff; }
+        .btn-wa { background: var(--wa); color: #fff; }
+        .btn-wa-soft { background: var(--wa-soft); color: var(--wa); border: 1px solid rgba(22,163,74,0.3); }
+        .btn-outline { background: var(--bg-surface); color: var(--text-main); border: 1px solid var(--border-strong); }
+        .btn-dark { background: #0f172a; color: #fff; }
+        .hero-section { background: radial-gradient(circle at 15% 20%, #065f46 0%, #090d16 100%); color: #fff; padding: 30px 0 38px; }
+        .date-search-card { background: #fff; color: var(--text-main); border-radius: 20px; padding: 18px; margin-top: 18px; box-shadow: 0 20px 45px rgba(0,0,0,0.22); }
+        .date-search-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); gap: 10px; align-items: end; }
+        .field { display: flex; flex-direction: column; gap: 4px; }
+        .field-label { font-size: 0.73rem; font-weight: 700; color: var(--text-sub); }
+        .input { width: 100%; padding: 9px 12px; border-radius: 11px; border: 1px solid var(--border-strong); background: #fff; }
+        .villa-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(330px, 1fr)); gap: 20px; padding: 24px 0 56px; }
+        .v-card { background: #fff; border-radius: 20px; border: 1px solid var(--border-color); overflow: hidden; display: flex; flex-direction: column; box-shadow: 0 6px 20px rgba(15,23,42,0.06); }
+        .v-cover { position: relative; height: 210px; cursor: pointer; }
+        .v-cover img { width: 100%; height: 100%; object-fit: cover; }
+        .badge-avail { position: absolute; top: 12px; right: 12px; padding: 4px 10px; border-radius: 999px; font-size: 0.71rem; font-weight: 800; color: #fff; }
+        .badge-avail.ok { background: #10b981; }
+        .badge-avail.no { background: #e11d48; }
+        .v-body { padding: 16px; display: flex; flex-direction: column; justify-content: space-between; flex: 1; gap: 12px; }
+        .strip-grid { display: grid; grid-template-columns: repeat(7, 1fr); gap: 4px; margin-top: 6px; }
+        .day-pill { padding: 5px 2px; border-radius: 7px; text-align: center; font-size: 0.67rem; font-weight: 800; }
+        .day-pill.free { background: rgba(16,185,129,0.16); color: var(--primary-text); }
+        .day-pill.selected { background: #0f172a; color: #fff; }
+        .day-pill.booked { background: var(--danger-soft); color: var(--danger); text-decoration: line-through; }
+        .modal-backdrop { position: fixed; inset: 0; z-index: 60; background: rgba(2,6,23,0.78); overflow-y: auto; padding: 14px; display: flex; align-items: flex-start; justify-content: center; }
+        .modal-box { background: #fff; border-radius: 20px; width: 100%; max-width: 680px; margin: 16px auto; overflow: hidden; }
+        .modal-head { background: #0f172a; color: #fff; padding: 14px 18px; display: flex; justify-content: space-between; align-items: center; }
+        .row-between { display: flex; justify-content: space-between; align-items: center; gap: 8px; }
+        .price-summary { background: #f8fafc; border: 1px solid var(--border-color); border-radius: 12px; padding: 12px; font-size: 0.82rem; display: flex; flex-direction: column; gap: 6px; }
+    </style>
+
+
+<header class="site-header">
+    <div class="container header-bar">
+        <a href="#top" class="brand">
+            <div class="brand-mark">PS</div>
+            <div><strong id="ui-brand-title">PuncakStay</strong><div style="font-size:0.72rem; color:var(--text-muted);">Reservasi Villa Real-Time</div></div>
+        </a>
+        <div style="display:flex; gap:8px;">
+            <a id="header-wa-btn" href="https://wa.me/6289601196227" target="_blank" rel="noopener" class="btn btn-wa btn-sm">Chat Admin WA</a>
+        </div>
+    </div>
+</header>
+
+<section class="hero-section">
+    <div class="container">
+        <h1 style="font-size:1.6rem; font-weight:800;">Pilih Tanggal Menginap &amp; Sewa Villa Semaunya</h1>
+        <p style="font-size:0.86rem; color:#cbd5e1; margin-top:4px;">Cek ketersediaan tanggal secara langsung &amp; pesan otomatis ke sistem admin.</p>
+        <div class="date-search-card">
+            <div class="date-search-grid">
+                <div class="field"><label class="field-label">Check-In</label><input type="date" id="search-in" class="input"></div>
+                <div class="field"><label class="field-label">Check-Out</label><input type="date" id="search-out" class="input"></div>
+                <div class="field"><label class="field-label">Durasi Sewa (Bebas Malam)</label><input type="number" id="search-nights" min="1" max="60" value="2" class="input"></div>
+                <button type="button" id="btn-search" class="btn btn-primary" style="height:40px;">Cek Villa Kosong</button>
+            </div>
+        </div>
+    </div>
+</section>
+
+<main class="container">
+    <div id="summary-title" style="font-weight:800; margin-top:20px; font-size:0.95rem;"></div>
+    <div id="villa-list-grid" class="villa-grid"></div>
+</main>
+
+<div id="modal-booking" class="modal-backdrop hidden">
+    <div class="modal-box">
+        <div class="modal-head">
+            <strong id="mb-name">Booking Villa</strong>
+            <button type="button" id="btn-close-modal" style="color:#fff; font-weight:800; font-size:1.1rem;">✕</button>
+        </div>
+        <div style="padding:18px; display:flex; flex-direction:column; gap:12px;">
+            <div style="display:grid; grid-template-columns:1fr 1fr; gap:8px;">
+                <div class="field"><label class="field-label">Check-In</label><input type="date" id="bk-in" class="input"></div>
+                <div class="field"><label class="field-label">Check-Out</label><input type="date" id="bk-out" class="input"></div>
+            </div>
+            <div id="bk-status-box" style="padding:9px; border-radius:10px; font-size:0.78rem; font-weight:700;"></div>
+            <div class="price-summary">
+                <div class="row-between"><span id="bk-nights-text">Sewa (0 Malam)</span><strong id="bk-grand-total">Rp 0</strong></div>
+                <div class="row-between" style="color:var(--primary);"><span>DP Pengunci Jadwal</span><strong id="bk-dp-price">Rp 0</strong></div>
+                <div class="row-between"><span>Sisa Pelunasan di Lokasi</span><strong id="bk-rem-price">Rp 0</strong></div>
+            </div>
+            <form id="form-submit-booking" style="display:flex; flex-direction:column; gap:8px;">
+                <input type="text" id="bk-guest-name" required="" class="input" placeholder="Nama Lengkap Pemesan *">
+                <input type="tel" id="bk-guest-wa" required="" class="input" placeholder="Nomor WhatsApp Pemesan (0812...) *">
+                <input type="number" id="bk-guest-qty" min="1" value="10" required="" class="input" placeholder="Jumlah Tamu">
+                <button type="submit" id="btn-confirm-wa" class="btn btn-wa" style="width:100%;">Booking &amp; Konfirmasi via WhatsApp</button>
+            </form>
+        </div>
+    </div>
+</div>
+
+<script>
+(function() {
+    'use strict';
+    const CACHE_KEY = 'puncakstay_customer_cache_v1';
+    const RELAY_CHANNEL = 'puncakstay_live_sync_v1_89601196227';
+    const DAYS_ID = ['Min', 'Sen', 'Sel', 'Rab', 'Kam', 'Jum', 'Sab'];
+
+    function pad(n) { return String(n).padStart(2, '0'); }
+    function dateToStr(d) { return d.getFullYear() + '-' + pad(d.getMonth() + 1) + '-' + pad(d.getDate()); }
+    function strToDate(s) { const p = String(s || '').split('-').map(Number); return (p.length === 3 && p[0]) ? new Date(p[0], p[1] - 1, p[2], 12, 0, 0) : new Date(); }
+    function offsetDate(days) { const d = new Date(); d.setDate(d.getDate() + days); return dateToStr(d); }
+    function plusDays(dateStr, days) { const d = strToDate(dateStr); d.setDate(d.getDate() + days); return dateToStr(d); }
+    function countNights(cIn, cOut) { return (!cIn || !cOut) ? 0 : Math.round((strToDate(cOut) - strToDate(cIn)) / 86400000); }
+    function fmtRp(num) { return 'Rp ' + Math.round(Number(num) || 0).toLocaleString('id-ID'); }
+    function cleanPhone(raw) { let p = String(raw || '').replace(/\D/g, ''); if (p.startsWith('0')) p = '62' + p.slice(1); return p || '6289601196227'; }
+    function waUrl(phone, text) { return 'https://wa.me/' + cleanPhone(phone) + '?text=' + encodeURIComponent(text); }
+
+    function seedState() {
+        return {
+            settings: { brandName: 'PuncakStay', adminWa: '6289601196227', bankInfo: 'BCA 8830-4521-90 a.n. PuncakStay Agency' },
+            villas: [
+                { id: 'v-1', name: 'Villa Sanggabuana Sky Pool', area: 'Cisarua', priceWd: 1900000, priceWe: 2800000, dpFee: 350000, capacity: 15, bedrooms: 3, bathrooms: 3, active: true, facilities: ['Private Pool', 'Karaoke', 'Wi-Fi', 'BBQ'], description: 'Villa modern 2 lantai dengan infinity private pool menghadap pegunungan Cisarua.', photos: [{ url: 'https://images.unsplash.com/photo-1613490493576-7fde63acd811?auto=format&fit=crop&w=800&q=80' }] },
+                { id: 'v-2', name: 'Villa Bale Bambu Resort', area: 'Megamendung', priceWd: 1450000, priceWe: 2150000, dpFee: 300000, capacity: 12, bedrooms: 2, bathrooms: 2, active: true, facilities: ['Private Pool', 'Wi-Fi', 'BBQ'], description: 'Villa tropis asri di jalur alternatif Megamendung.', photos: [{ url: 'https://images.unsplash.com/photo-1512917774080-9991f1c4c750?auto=format&fit=crop&w=800&q=80' }] }
+            ],
+            bookings: []
+        };
+    }
+
+    let state = seedState();
+    try { const raw = localStorage.getItem(CACHE_KEY); if (raw) { const p = JSON.parse(raw); if (p && Array.isArray(p.villas)) state = p; } } catch (e) {}
+    function saveState() { try { localStorage.setItem(CACHE_KEY, JSON.stringify(state)); } catch (e) {} }
+
+    let modalVillaId = null;
+    let currentCalc = null;
+
+    function findOverlap(villaId, cIn, cOut) {
+        return state.bookings.find(b => b.villaId === villaId && b.status !== 'Dibatalkan' && cIn < b.checkOut && cOut > b.checkIn) || null;
+    }
+
+    function computeStay(villa, cIn, cOut) {
+        const nights = countNights(cIn, cOut);
+        if (nights <= 0) return null;
+        let wd = 0, we = 0, total = 0;
+        for (let i = 0; i < nights; i++) {
+            const day = strToDate(plusDays(cIn, i)).getDay();
+            if (day === 5 || day === 6) { we++; total += Number(villa.priceWe); }
+            else { wd++; total += Number(villa.priceWd); }
+        }
+        return { nights, wdCount: wd, weCount: we, grandTotal: total, dpAmount: Math.min(total, Number(villa.dpFee)), remAmount: Math.max(0, total - Number(villa.dpFee)) };
+    }
+
+    async function pullCloudSync() {
+        try {
+            const res = await fetch('https://ntfy.sh/' + RELAY_CHANNEL + '/json?poll=1&since=24h');
+            if (!res.ok) return;
+            const lines = (await res.text()).trim().split('\n').filter(Boolean);
+            let updated = false;
+            lines.forEach(line => {
+                try {
+                    const env = JSON.parse(line);
+                    const msg = JSON.parse(env.message || '{}');
+                    if (msg.type === 'STAFF_STATE_SYNC') {
+                        if (msg.settings) state.settings = { ...state.settings, ...msg.settings };
+                        if (Array.isArray(msg.villas) && msg.villas.length) state.villas = msg.villas;
+                        if (Array.isArray(msg.bookings)) state.bookings = msg.bookings;
+                        updated = true;
+                    }
+                } catch (err) {}
+            });
+            if (updated) { saveState(); renderCatalog(); }
+        } catch (e) {}
+    }
+
+    async function broadcastBooking(payload) {
+        try {
+            await fetch('https://ntfy.sh/' + RELAY_CHANNEL, {
+                method: 'POST',
+                body: JSON.stringify({ type: 'NEW_CUSTOMER_ORDER', ts: Date.now(), booking: payload })
+            });
+        } catch (e) {}
+    }
+
+    function renderCatalog() {
+        const cIn = document.getElementById('search-in').value || offsetDate(2);
+        const cOut = document.getElementById('search-out').value || plusDays(cIn, 2);
+        const nights = Math.max(1, countNights(cIn, cOut));
+        const activeVillas = state.villas.filter(v => v.active !== false);
+        const freeCount = activeVillas.filter(v => !findOverlap(v.id, cIn, cOut)).length;
+
+        document.getElementById('summary-title').textContent = freeCount + ' dari ' + activeVillas.length + ' Villa Kosong (' + cIn + ' s/d ' + cOut + ' • ' + nights + ' Malam)';
+        const stripDates = Array.from({ length: 14 }, (_, i) => { const d = offsetDate(i); const dt = strToDate(d); return { d, num: dt.getDate(), day: DAYS_ID[dt.getDay()] }; });
+
+        document.getElementById('villa-list-grid').innerHTML = activeVillas.map(v => {
+            const isFree = !findOverlap(v.id, cIn, cOut);
+            const stay = computeStay(v, cIn, cOut);
+            const cover = (v.photos && v.photos[0] && v.photos[0].url) || 'https://images.unsplash.com/photo-1613490493576-7fde63acd811?auto=format&fit=crop&w=800&q=80';
+            const stripHtml = stripDates.map(sd => {
+                const booked = Boolean(findOverlap(v.id, sd.d, plusDays(sd.d, 1)));
+                const sel = sd.d >= cIn && sd.d < cOut;
+                return '<div class="day-pill ' + (booked ? 'booked' : (sel ? 'selected' : 'free')) + '">' + sd.num + '<br><span style="font-size:0.55rem;">' + (booked ? 'Full' : sd.day) + '</span></div>';
+            }).join('');
+
+            return '<article class="v-card">' +
+                '<div class="v-cover" data-open="' + v.id + '"><img src="' + cover + '" alt="' + v.name + '"><span class="badge-avail ' + (isFree ? 'ok' : 'no') + '">' + (isFree ? '✓ TERSEDIA' : '✕ SUDAH DIBOOKING') + '</span></div>' +
+                '<div class="v-body">' +
+                    '<div><strong style="font-size:1.05rem;">' + v.name + '</strong><div style="font-size:0.78rem; color:var(--text-sub);">📍 ' + v.area + ' • 👥 Maks ' + v.capacity + ' Org</div><div class="strip-grid">' + stripHtml + '</div></div>' +
+                    '<div style="border-top:1px solid var(--border-color); padding-top:10px; display:flex; justify-content:space-between; align-items:center;">' +
+                        '<div><span style="font-size:0.7rem; color:var(--text-muted); display:block;">Total ' + nights + ' Malam</span><strong style="color:var(--primary); font-size:1.05rem;">' + fmtRp(stay ? stay.grandTotal : v.priceWd) + '</strong></div>' +
+                        '<button type="button" class="btn ' + (isFree ? 'btn-primary' : 'btn-dark') + ' btn-sm" data-open="' + v.id + '">' + (isFree ? 'Booking Sekarang' : 'Cek Tanggal Lain') + '</button>' +
+                    '</div>' +
+                '</div>' +
+            '</article>';
+        }).join('');
+    }
+
+    function updateModalCalc() {
+        const v = state.villas.find(x => x.id === modalVillaId);
+        if (!v) return;
+        const cIn = document.getElementById('bk-in').value;
+        const cOut = document.getElementById('bk-out').value;
+        const stBox = document.getElementById('bk-status-box');
+        const btn = document.getElementById('btn-confirm-wa');
+        const stay = computeStay(v, cIn, cOut);
+        if (!stay || findOverlap(v.id, cIn, cOut)) {
+            stBox.style.background = 'var(--danger-soft)'; stBox.style.color = 'var(--danger)';
+            stBox.textContent = 'Tanggal tidak tersedia / sudah dibooking. Pilih tanggal lain.';
+            btn.disabled = true; currentCalc = null; return;
+        }
+        stBox.style.background = 'var(--primary-soft)'; stBox.style.color = 'var(--primary-text)';
+        stBox.textContent = '✓ Jadwal Tersedia (' + stay.nights + ' Malam)';
+        btn.disabled = false;
+        document.getElementById('bk-nights-text').textContent = 'Total Sewa (' + stay.nights + ' Malam)';
+        document.getElementById('bk-grand-total').textContent = fmtRp(stay.grandTotal);
+        document.getElementById('bk-dp-price').textContent = fmtRp(stay.dpAmount);
+        document.getElementById('bk-rem-price').textContent = fmtRp(stay.remAmount);
+        currentCalc = { checkIn: cIn, checkOut: cOut, ...stay };
+    }
+
+    document.addEventListener('click', e => {
+        const openBtn = e.target.closest('[data-open]');
+        if (openBtn) {
+            modalVillaId = openBtn.getAttribute('data-open');
+            const v = state.villas.find(x => x.id === modalVillaId);
+            if (!v) return;
+            document.getElementById('mb-name').textContent = v.name;
+            document.getElementById('bk-in').value = document.getElementById('search-in').value;
+            document.getElementById('bk-out').value = document.getElementById('search-out').value;
+            updateModalCalc();
+            document.getElementById('modal-booking').classList.remove('hidden');
+        }
+    });
+
+    document.getElementById('btn-close-modal').addEventListener('click', () => document.getElementById('modal-booking').classList.add('hidden'));
+    document.getElementById('bk-in').addEventListener('change', updateModalCalc);
+    document.getElementById('bk-out').addEventListener('change', updateModalCalc);
+
+    document.getElementById('search-in').addEventListener('change', function() {
+        const n = Math.max(1, Number(document.getElementById('search-nights').value) || 1);
+        document.getElementById('search-out').value = plusDays(this.value, n);
+        renderCatalog();
+    });
+    document.getElementById('search-nights').addEventListener('change', function() {
+        const n = Math.max(1, Number(this.value) || 1);
+        document.getElementById('search-out').value = plusDays(document.getElementById('search-in').value, n);
+        renderCatalog();
+    });
+    document.getElementById('search-out').addEventListener('change', function() {
+        const diff = countNights(document.getElementById('search-in').value, this.value);
+        if (diff > 0) document.getElementById('search-nights').value = diff;
+        renderCatalog();
+    });
+    document.getElementById('btn-search').addEventListener('click', renderCatalog);
+
+    document.getElementById('form-submit-booking').addEventListener('submit', async function(e) {
+        e.preventDefault();
+        const v = state.villas.find(x => x.id === modalVillaId);
+        if (!v || !currentCalc) return;
+        const code = 'PS-' + Math.floor(1000 + Math.random() * 9000);
+        const payload = {
+            id: code, villaId: v.id, villaName: v.name, villaArea: v.area,
+            guestName: document.getElementById('bk-guest-name').value.trim(),
+            guestWa: document.getElementById('bk-guest-wa').value.trim(),
+            guestQty: Number(document.getElementById('bk-guest-qty').value || 10),
+            ...currentCalc, status: 'Sudah Dibooking', createdAt: new Date().toISOString()
+        };
+        state.bookings.unshift(payload);
+        saveState();
+        await broadcastBooking(payload);
+        document.getElementById('modal-booking').classList.add('hidden');
+        renderCatalog();
+
+        const msg = 'Halo Admin *' + state.settings.brandName + '*,\nKonfirmasi Booking Baru:\n• Kode: *' + code + '*\n• Villa: *' + v.name + '*\n• Tamu: ' + payload.guestName + ' (' + payload.guestQty + ' Org)\n• Jadwal: ' + payload.checkIn + ' s/d ' + payload.checkOut + ' (' + payload.nights + ' Malam)\n• Total: *' + fmtRp(payload.grandTotal) + '*\n• DP Pengunci: *' + fmtRp(payload.dpAmount) + '*';
+        window.open(waUrl(state.settings.adminWa, msg), '_blank', 'noopener');
+    });
+
+    const dIn = offsetDate(2);
+    document.getElementById('search-in').value = dIn;
+    document.getElementById('search-out').value = plusDays(dIn, 2);
+    renderCatalog();
+    pullCloudSync();
+    setInterval(pullCloudSync, 15000);
+})();
+</script>

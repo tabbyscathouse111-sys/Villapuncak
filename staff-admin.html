@@ -1,0 +1,336 @@
+<meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=5.0">
+    <meta name="theme-color" content="#0f172a">
+    <title>PuncakStay Staff Ops — Aplikasi Staf &amp; Broker Admin</title>
+    <style>
+        :root { --bg: #f1f5f9; --surface: #ffffff; --surface-alt: #f8fafc; --border: #cbd5e1; --text: #0f172a; --text-sub: #475569; --text-muted: #64748b; --primary: #059669; --primary-soft: #ecfdf5; --danger: #dc2626; --danger-soft: #fef2f2; --amber: #d97706; --amber-soft: #fffbeb; --blue: #2563eb; --blue-soft: #eff6ff; }
+        * { box-sizing: border-box; margin: 0; padding: 0; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; }
+        body { background: var(--bg); color: var(--text); line-height: 1.5; padding-bottom: 84px; }
+        button { cursor: pointer; border: none; font: inherit; }
+        input, select, textarea { font: inherit; background: var(--surface); color: var(--text); border: 1px solid var(--border); border-radius: 10px; padding: 9px 12px; width: 100%; }
+        .hidden { display: none !important; }
+        .container { max-width: 1100px; margin: 0 auto; padding: 16px; }
+        .lock-overlay { position: fixed; inset: 0; z-index: 120; background: linear-gradient(145deg, #090d16 0%, #064e3b 100%); color: #fff; display: flex; align-items: center; justify-content: center; padding: 18px; }
+        .lock-box { background: rgba(255,255,255,0.08); backdrop-filter: blur(18px); border: 1px solid rgba(255,255,255,0.18); border-radius: 24px; padding: 28px 22px; width: 100%; max-width: 340px; text-align: center; }
+        .pin-dots { display: flex; justify-content: center; gap: 12px; margin: 18px 0; }
+        .pin-dot { width: 14px; height: 14px; border-radius: 50%; border: 2px solid rgba(255,255,255,0.45); }
+        .pin-dot.active { background: #10b981; border-color: #10b981; }
+        .keypad { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; }
+        .key-btn { background: rgba(255,255,255,0.12); color: #fff; font-size: 1.2rem; font-weight: 800; padding: 14px; border-radius: 14px; }
+        .topbar { position: sticky; top: 0; z-index: 40; background: #0f172a; color: #fff; padding: 12px 16px; display: flex; justify-content: space-between; align-items: center; }
+        .btn { display: inline-flex; align-items: center; justify-content: center; gap: 6px; padding: 8px 13px; border-radius: 10px; font-weight: 700; font-size: 0.8rem; text-decoration: none; }
+        .btn-primary { background: var(--primary); color: #fff; }
+        .btn-blue-soft { background: var(--blue-soft); color: var(--blue); border: 1px solid rgba(37,99,235,0.3); }
+        .btn-danger { background: var(--danger); color: #fff; }
+        .btn-outline { background: var(--surface-alt); color: var(--text); border: 1px solid var(--border); }
+        .kpi-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 12px; margin-bottom: 16px; }
+        .kpi-card { background: var(--surface); border: 1px solid var(--border); border-radius: 14px; padding: 14px; }
+        .card-panel { background: var(--surface); border: 1px solid var(--border); border-radius: 16px; overflow: hidden; margin-bottom: 16px; }
+        .card-head { padding: 14px 16px; border-bottom: 1px solid var(--border); display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 8px; }
+        .form-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(190px, 1fr)); gap: 10px; }
+        .item-box { border: 1px solid var(--border); border-radius: 13px; padding: 14px; margin-bottom: 10px; background: var(--surface-alt); display: flex; flex-direction: column; gap: 8px; }
+        .cal-grid { display: grid; grid-template-columns: repeat(7, 1fr); gap: 4px; text-align: center; margin-top: 8px; }
+        .cal-day { padding: 8px 2px; border-radius: 8px; font-size: 0.78rem; font-weight: 800; cursor: pointer; }
+        .d-free { background: var(--primary-soft); color: var(--primary); }
+        .d-full { background: var(--amber-soft); color: var(--amber); }
+        .d-booked { background: var(--danger-soft); color: var(--danger); }
+        .bottom-nav { position: fixed; bottom: 0; left: 0; right: 0; z-index: 45; background: var(--surface); border-top: 1px solid var(--border); display: grid; grid-template-columns: repeat(4, 1fr); padding: 6px; }
+        .nav-btn { background: transparent; color: var(--text-muted); font-size: 0.72rem; font-weight: 700; display: flex; flex-direction: column; align-items: center; padding: 6px; border-radius: 10px; }
+        .nav-btn.active { color: var(--primary); background: var(--primary-soft); }
+    </style>
+
+
+
+<div id="lock-screen" class="lock-overlay">
+    <div class="lock-box">
+        <div style="font-size:2rem;">🔐</div>
+        <h2 style="font-size:1.15rem; margin-top:6px;">PuncakStay Staff Ops</h2>
+        <p style="font-size:0.78rem; opacity:0.8;">PIN Standar: <strong>1234</strong></p>
+        <div id="pin-dots" class="pin-dots"></div>
+        <div id="pin-err" style="color:#fca5a5; font-size:0.78rem; min-height:18px;"></div>
+        <div class="keypad">
+            <button type="button" class="key-btn" data-pin="1">1</button><button type="button" class="key-btn" data-pin="2">2</button><button type="button" class="key-btn" data-pin="3">3</button>
+            <button type="button" class="key-btn" data-pin="4">4</button><button type="button" class="key-btn" data-pin="5">5</button><button type="button" class="key-btn" data-pin="6">6</button>
+            <button type="button" class="key-btn" data-pin="7">7</button><button type="button" class="key-btn" data-pin="8">8</button><button type="button" class="key-btn" data-pin="9">9</button>
+            <button type="button" class="key-btn" data-pin="C" style="font-size:0.85rem;">Hapus</button><button type="button" class="key-btn" data-pin="0">0</button><button type="button" class="key-btn" data-pin="OK" style="background:#059669; font-size:0.9rem;">Masuk</button>
+        </div>
+    </div>
+</div>
+
+<header class="topbar">
+    <strong>🏢 PuncakStay Ops</strong>
+    <div style="display:flex; gap:6px;">
+        <button type="button" id="btn-sync" class="btn" style="background:#059669; color:#fff;">🔄 Sync</button>
+        <button type="button" id="btn-lock" class="btn" style="background:rgba(255,255,255,0.15); color:#fff;">🔒 Kunci</button>
+    </div>
+</header>
+
+<main class="container">
+    <div class="kpi-grid">
+        <div class="kpi-card"><div style="font-size:0.72rem; color:var(--text-muted);">PESANAN AKTIF</div><strong id="kpi-orders" style="font-size:1.2rem;">0</strong></div>
+        <div class="kpi-card"><div style="font-size:0.72rem; color:var(--text-muted);">OMZET BRUTO</div><strong id="kpi-gross" style="font-size:1.2rem; color:var(--blue);">Rp 0</strong></div>
+        <div class="kpi-card"><div style="font-size:0.72rem; color:var(--text-muted);">PROFIT BERSIH</div><strong id="kpi-profit" style="font-size:1.2rem; color:var(--primary);">Rp 0</strong></div>
+    </div>
+
+    <section id="tab-orders" class="tab-sec">
+        <div class="card-panel">
+            <div class="card-head"><strong>📥 Pesanan Masuk Real-Time</strong></div>
+            <div style="padding:16px;" id="orders-container"></div>
+        </div>
+    </section>
+
+    <section id="tab-calendar" class="tab-sec hidden">
+        <div class="card-panel">
+            <div class="card-head">
+                <strong>📅 Atur Tanggal Kosong / Penuh / Dibooking</strong>
+                <select id="cal-villa-select" style="max-width:240px;"></select>
+            </div>
+            <div style="padding:16px;">
+                <p style="font-size:0.8rem; color:var(--text-sub);">Ketuk tanggal untuk ganti status: 🟢 Kosong → 🟠 Penuh → 🔴 Sudah Dibooking.</p>
+                <div id="cal-months-grid"></div>
+                <button type="button" id="btn-reset-cal" class="btn btn-danger" style="margin-top:14px;">🗑️ Kosongkan Semua Jadwal</button>
+            </div>
+        </div>
+    </section>
+
+    <section id="tab-villas" class="tab-sec hidden">
+        <div class="card-panel">
+            <div class="card-head">
+                <strong>🏡 Katalog Villa &amp; Upload Foto</strong>
+                <button type="button" id="btn-new-villa" class="btn btn-primary">+ Villa Baru</button>
+            </div>
+            <div style="padding:16px;" id="villas-admin-list"></div>
+        </div>
+        <form id="form-villa-editor" class="card-panel hidden">
+            <div class="card-head"><strong id="ed-heading">Edit Villa</strong><button type="button" id="btn-close-ed" class="btn btn-outline">Tutup</button></div>
+            <div style="padding:16px;" class="form-grid">
+                <input type="hidden" id="ed-id">
+                <input type="text" id="ed-name" placeholder="Nama Villa *" required="">
+                <input type="text" id="ed-area" placeholder="Area (misal: Cisarua)" value="Cisarua">
+                <input type="number" id="ed-wd-sell" placeholder="Harga Jual Weekday" value="1800000">
+                <input type="number" id="ed-wd-nett" placeholder="Harga Nett Owner WD" value="1500000">
+                <input type="number" id="ed-we-sell" placeholder="Harga Jual Weekend" value="2600000">
+                <input type="number" id="ed-we-nett" placeholder="Harga Nett Owner WE" value="2200000">
+                <input type="number" id="ed-dp" placeholder="DP Pengunci" value="350000">
+                <input type="file" id="ed-photo-file" accept="image/*">
+                <button type="submit" class="btn btn-primary">💾 Simpan &amp; Sinkronkan</button>
+            </div>
+        </form>
+    </section>
+
+    <section id="tab-settings" class="tab-sec hidden">
+        <div class="card-panel">
+            <div class="card-head"><strong>💾 Backup &amp; Restore Data</strong></div>
+            <div style="padding:16px; display:flex; gap:8px; flex-wrap:wrap;">
+                <button type="button" id="btn-backup" class="btn btn-blue-soft">⬇ Download Backup JSON</button>
+                <label class="btn btn-outline" style="cursor:pointer;">⬆ Restore JSON<input type="file" id="restore-input" accept=".json" class="hidden"></label>
+            </div>
+        </div>
+    </section>
+</main>
+
+<nav class="bottom-nav">
+    <button type="button" class="nav-btn active" data-tab="orders">📥 Pesanan</button>
+    <button type="button" class="nav-btn" data-tab="calendar">📅 Jadwal</button>
+    <button type="button" class="nav-btn" data-tab="villas">🏡 Katalog</button>
+    <button type="button" class="nav-btn" data-tab="settings">💾 Backup</button>
+</nav>
+
+<script>
+(function() {
+    'use strict';
+    const PUB_KEY = 'puncakstay_staff_public_cache_v2';
+    const WEB_KEY = 'puncakstay_customer_cache_v1';
+    const PRIV_KEY = 'puncakstay_staff_private_cache_v2';
+    const RELAY = 'puncakstay_live_sync_v1_89601196227';
+
+    function pad(n) { return String(n).padStart(2, '0'); }
+    function dateToStr(d) { return d.getFullYear() + '-' + pad(d.getMonth() + 1) + '-' + pad(d.getDate()); }
+    function strToDate(s) { const p = String(s || '').split('-').map(Number); return new Date(p[0], p[1] - 1, p[2], 12, 0, 0); }
+    function plusDays(s, days) { const d = strToDate(s); d.setDate(d.getDate() + days); return dateToStr(d); }
+    function fmtRp(n) { return 'Rp ' + Math.round(Number(n) || 0).toLocaleString('id-ID'); }
+    function waUrl(phone, text) { let p = String(phone || '').replace(/\D/g, ''); if (p.startsWith('0')) p = '62' + p.slice(1); return 'https://wa.me/' + (p || '6289601196227') + '?text=' + encodeURIComponent(text); }
+
+    let pubData = {
+        settings: { brandName: 'PuncakStay', adminWa: '6289601196227', bankInfo: 'BCA 8830-4521-90 a.n. PuncakStay Agency' },
+        villas: [
+            { id: 'v-1', name: 'Villa Sanggabuana Sky Pool', area: 'Cisarua', priceWd: 1900000, priceWe: 2800000, dpFee: 350000, capacity: 15, bedrooms: 3, bathrooms: 3, active: true, photos: [{ url: 'https://images.unsplash.com/photo-1613490493576-7fde63acd811?auto=format&fit=crop&w=800&q=80' }] },
+            { id: 'v-2', name: 'Villa Bale Bambu Resort', area: 'Megamendung', priceWd: 1450000, priceWe: 2150000, dpFee: 300000, capacity: 12, bedrooms: 2, bathrooms: 2, active: true, photos: [{ url: 'https://images.unsplash.com/photo-1512917774080-9991f1c4c750?auto=format&fit=crop&w=800&q=80' }] }
+        ],
+        bookings: []
+    };
+    let privData = { ownerDeals: { 'v-1': { nettWd: 1550000, nettWe: 2350000 }, 'v-2': { nettWd: 1200000, nettWe: 1850000 } } };
+    try { const r = localStorage.getItem(PUB_KEY) || localStorage.getItem(WEB_KEY); if (r) pubData = JSON.parse(r); } catch (e) {}
+    try { const r2 = localStorage.getItem(PRIV_KEY); if (r2) privData = JSON.parse(r2); } catch (e) {}
+
+    function saveAll() {
+        try {
+            const s = JSON.stringify(pubData);
+            localStorage.setItem(PUB_KEY, s);
+            localStorage.setItem(WEB_KEY, s);
+            localStorage.setItem(PRIV_KEY, JSON.stringify(privData));
+        } catch (e) {}
+    }
+
+    async function pushCloud() {
+        try {
+            await fetch('https://ntfy.sh/' + RELAY, {
+                method: 'POST',
+                body: JSON.stringify({ type: 'STAFF_STATE_SYNC', ts: Date.now(), settings: pubData.settings, villas: pubData.villas, bookings: pubData.bookings })
+            });
+        } catch (e) {}
+    }
+
+    async function pollOrders() {
+        try {
+            const res = await fetch('https://ntfy.sh/' + RELAY + '/json?poll=1&since=24h');
+            if (!res.ok) return;
+            const lines = (await res.text()).trim().split('\n').filter(Boolean);
+            let added = false;
+            lines.forEach(line => {
+                try {
+                    const env = JSON.parse(line);
+                    const msg = JSON.parse(env.message || '{}');
+                    if (msg.type === 'NEW_CUSTOMER_ORDER' && msg.booking && !pubData.bookings.some(b => b.id === msg.booking.id)) {
+                        pubData.bookings.unshift(msg.booking);
+                        added = true;
+                    }
+                } catch (err) {}
+            });
+            if (added) { saveAll(); renderAll(); }
+        } catch (e) {}
+    }
+
+    let pinEntry = '';
+    const staffPin = '1234';
+    function renderPin() {
+        document.getElementById('pin-dots').innerHTML = [0,1,2,3].map(i => '<div class="pin-dot ' + (i < pinEntry.length ? 'active' : '') + '"></div>').join('');
+    }
+    document.querySelectorAll('[data-pin]').forEach(b => b.addEventListener('click', () => {
+        const v = b.getAttribute('data-pin');
+        if (v === 'C') pinEntry = pinEntry.slice(0, -1);
+        else if (v === 'OK' || pinEntry.length === 3) {
+            if (v !== 'OK') pinEntry += v;
+            if (pinEntry === staffPin) { document.getElementById('lock-screen').classList.add('hidden'); pinEntry = ''; }
+            else { document.getElementById('pin-err').textContent = 'PIN Salah!'; pinEntry = ''; }
+        } else pinEntry += v;
+        renderPin();
+    }));
+
+    let selectedCalVilla = pubData.villas[0] ? pubData.villas[0].id : 'v-1';
+    let uploadedPhotoData = '';
+
+    function renderAll() {
+        const orders = pubData.bookings.filter(b => Number(b.grandTotal) > 0);
+        const gross = orders.reduce((s, b) => s + Number(b.grandTotal || 0), 0);
+        document.getElementById('kpi-orders').textContent = orders.length;
+        document.getElementById('kpi-gross').textContent = fmtRp(gross);
+        document.getElementById('kpi-profit').textContent = fmtRp(orders.reduce((s, b) => s + Number(b.dpAmount || 0), 0));
+
+        document.getElementById('orders-container').innerHTML = orders.length ? orders.map(b =>
+            '<div class="item-box">' +
+                '<strong>' + b.id + ' — ' + b.villaName + ' (' + b.status + ')</strong>' +
+                '<div style="font-size:0.8rem;">👤 ' + b.guestName + ' (' + b.guestWa + ') • 📅 ' + b.checkIn + ' s/d ' + b.checkOut + ' • Total: ' + fmtRp(b.grandTotal) + '</div>' +
+                '<div style="display:flex; gap:6px; flex-wrap:wrap;">' +
+                    '<button type="button" class="btn btn-primary" data-dp="' + b.id + '">✓ Konfirmasi DP</button>' +
+                    '<a href="' + waUrl(b.guestWa, 'Halo ' + b.guestName + ', booking ' + b.id + ' di ' + b.villaName + ' terkonfirmasi!') + '" target="_blank" class="btn btn-outline">💬 WA Tamu</a>' +
+                    '<button type="button" class="btn btn-danger" data-del-ord="' + b.id + '">✕ Hapus</button>' +
+                '</div>' +
+            '</div>'
+        ).join('') : '<div style="color:var(--text-muted); font-size:0.84rem;">Belum ada pesanan masuk.</div>';
+
+        const sel = document.getElementById('cal-villa-select');
+        sel.innerHTML = pubData.villas.map(v => '<option value="' + v.id + '" ' + (v.id === selectedCalVilla ? 'selected' : '') + '>' + v.name + '</option>').join('');
+        const now = new Date();
+        const yr = now.getFullYear(), mo = now.getMonth(), daysInMo = new Date(yr, mo + 1, 0).getDate();
+        let cells = '';
+        for (let d = 1; d <= daysInMo; d++) {
+            const dStr = yr + '-' + pad(mo + 1) + '-' + pad(d);
+            const rec = pubData.bookings.find(b => b.villaId === selectedCalVilla && dStr >= b.checkIn && dStr < b.checkOut);
+            const cls = rec ? (rec.isManualBlock ? 'd-full' : 'd-booked') : 'd-free';
+            cells += '<div class="cal-day ' + cls + '" data-cal-day="' + dStr + '">' + d + '</div>';
+        }
+        document.getElementById('cal-months-grid').innerHTML = '<div class="cal-grid">' + cells + '</div>';
+
+        document.getElementById('villas-admin-list').innerHTML = pubData.villas.map(v =>
+            '<div class="item-box" style="flex-direction:row; justify-content:space-between; align-items:center;">' +
+                '<div><strong>' + v.name + '</strong> (' + v.area + ') — WD ' + fmtRp(v.priceWd) + '</div>' +
+                '<button type="button" class="btn btn-primary" data-edit-v="' + v.id + '">✏️ Edit</button>' +
+            '</div>'
+        ).join('');
+    }
+
+    document.addEventListener('click', async e => {
+        const dpId = e.target.getAttribute('data-dp');
+        if (dpId) { const b = pubData.bookings.find(x => x.id === dpId); if (b) { b.status = 'DP Lunas'; saveAll(); renderAll(); await pushCloud(); } }
+        const delId = e.target.getAttribute('data-del-ord');
+        if (delId) { pubData.bookings = pubData.bookings.filter(x => x.id !== delId); saveAll(); renderAll(); await pushCloud(); }
+        const calDay = e.target.getAttribute('data-cal-day');
+        if (calDay) {
+            const ex = pubData.bookings.find(b => b.villaId === selectedCalVilla && calDay >= b.checkIn && calDay < b.checkOut);
+            if (!ex) pubData.bookings.push({ id: 'BLK-' + Date.now(), villaId: selectedCalVilla, checkIn: calDay, checkOut: plusDays(calDay, 1), grandTotal: 0, status: 'Penuh', isManualBlock: true });
+            else if (ex.isManualBlock) { ex.isManualBlock = false; ex.status = 'Sudah Dibooking'; }
+            else pubData.bookings = pubData.bookings.filter(x => x.id !== ex.id);
+            saveAll(); renderAll(); await pushCloud();
+        }
+        const editV = e.target.getAttribute('data-edit-v');
+        if (editV) {
+            const v = pubData.villas.find(x => x.id === editV);
+            if (v) {
+                document.getElementById('ed-id').value = v.id;
+                document.getElementById('ed-name').value = v.name;
+                document.getElementById('ed-area').value = v.area;
+                document.getElementById('ed-wd-sell').value = v.priceWd;
+                document.getElementById('ed-we-sell').value = v.priceWe;
+                document.getElementById('ed-dp').value = v.dpFee;
+                document.getElementById('form-villa-editor').classList.remove('hidden');
+            }
+        }
+    });
+
+    document.querySelectorAll('[data-tab]').forEach(btn => btn.addEventListener('click', () => {
+        document.querySelectorAll('.nav-btn').forEach(b => b.classList.remove('active'));
+        document.querySelectorAll('.tab-sec').forEach(s => s.classList.add('hidden'));
+        btn.classList.add('active');
+        document.getElementById('tab-' + btn.getAttribute('data-tab')).classList.remove('hidden');
+    }));
+
+    document.getElementById('cal-villa-select').addEventListener('change', e => { selectedCalVilla = e.target.value; renderAll(); });
+    document.getElementById('btn-reset-cal').addEventListener('click', async () => { pubData.bookings = []; saveAll(); renderAll(); await pushCloud(); });
+    document.getElementById('btn-new-villa').addEventListener('click', () => { document.getElementById('ed-id').value = 'v-' + Date.now(); document.getElementById('ed-name').value = ''; document.getElementById('form-villa-editor').classList.remove('hidden'); });
+    document.getElementById('btn-close-ed').addEventListener('click', () => document.getElementById('form-villa-editor').classList.add('hidden'));
+    document.getElementById('ed-photo-file').addEventListener('change', e => {
+        const f = e.target.files[0]; if (!f) return;
+        const r = new FileReader(); r.onload = ev => { uploadedPhotoData = ev.target.result; }; r.readAsDataURL(f);
+    });
+    document.getElementById('form-villa-editor').addEventListener('submit', async e => {
+        e.preventDefault();
+        const id = document.getElementById('ed-id').value;
+        const idx = pubData.villas.findIndex(v => v.id === id);
+        const existingPhotos = idx >= 0 ? pubData.villas[idx].photos : [];
+        const obj = {
+            id, name: document.getElementById('ed-name').value, area: document.getElementById('ed-area').value,
+            priceWd: Number(document.getElementById('ed-wd-sell').value), priceWe: Number(document.getElementById('ed-we-sell').value),
+            dpFee: Number(document.getElementById('ed-dp').value), capacity: 15, bedrooms: 3, bathrooms: 3, active: true,
+            photos: uploadedPhotoData ? [{ url: uploadedPhotoData }, ...existingPhotos] : existingPhotos
+        };
+        if (idx >= 0) pubData.villas[idx] = obj; else pubData.villas.push(obj);
+        uploadedPhotoData = '';
+        saveAll(); document.getElementById('form-villa-editor').classList.add('hidden'); renderAll(); await pushCloud();
+    });
+
+    document.getElementById('btn-backup').addEventListener('click', () => {
+        const blob = new Blob([JSON.stringify({ pubData, privData }, null, 2)], { type: 'application/json' });
+        const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = 'puncakstay-backup.json'; a.click();
+    });
+    document.getElementById('restore-input').addEventListener('change', e => {
+        const f = e.target.files[0]; if (!f) return;
+        const r = new FileReader(); r.onload = ev => { const p = JSON.parse(ev.target.result); if (p.pubData) pubData = p.pubData; saveAll(); renderAll(); }; r.readAsText(f);
+    });
+
+    document.getElementById('btn-sync').addEventListener('click', async () => { await pollOrders(); await pushCloud(); });
+    document.getElementById('btn-lock').addEventListener('click', () => { pinEntry = ''; renderPin(); document.getElementById('lock-screen').classList.remove('hidden'); });
+
+    renderPin(); renderAll(); pollOrders(); setInterval(pollOrders, 12000);
+})();
+</script>
