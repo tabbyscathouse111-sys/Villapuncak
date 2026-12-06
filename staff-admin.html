@@ -1,336 +1,1345 @@
-<meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=5.0">
-    <meta name="theme-color" content="#0f172a">
-    <title>PuncakStay Staff Ops — Aplikasi Staf &amp; Broker Admin</title>
-    <style>
-        :root { --bg: #f1f5f9; --surface: #ffffff; --surface-alt: #f8fafc; --border: #cbd5e1; --text: #0f172a; --text-sub: #475569; --text-muted: #64748b; --primary: #059669; --primary-soft: #ecfdf5; --danger: #dc2626; --danger-soft: #fef2f2; --amber: #d97706; --amber-soft: #fffbeb; --blue: #2563eb; --blue-soft: #eff6ff; }
-        * { box-sizing: border-box; margin: 0; padding: 0; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; }
-        body { background: var(--bg); color: var(--text); line-height: 1.5; padding-bottom: 84px; }
-        button { cursor: pointer; border: none; font: inherit; }
-        input, select, textarea { font: inherit; background: var(--surface); color: var(--text); border: 1px solid var(--border); border-radius: 10px; padding: 9px 12px; width: 100%; }
-        .hidden { display: none !important; }
-        .container { max-width: 1100px; margin: 0 auto; padding: 16px; }
-        .lock-overlay { position: fixed; inset: 0; z-index: 120; background: linear-gradient(145deg, #090d16 0%, #064e3b 100%); color: #fff; display: flex; align-items: center; justify-content: center; padding: 18px; }
-        .lock-box { background: rgba(255,255,255,0.08); backdrop-filter: blur(18px); border: 1px solid rgba(255,255,255,0.18); border-radius: 24px; padding: 28px 22px; width: 100%; max-width: 340px; text-align: center; }
-        .pin-dots { display: flex; justify-content: center; gap: 12px; margin: 18px 0; }
-        .pin-dot { width: 14px; height: 14px; border-radius: 50%; border: 2px solid rgba(255,255,255,0.45); }
-        .pin-dot.active { background: #10b981; border-color: #10b981; }
-        .keypad { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; }
-        .key-btn { background: rgba(255,255,255,0.12); color: #fff; font-size: 1.2rem; font-weight: 800; padding: 14px; border-radius: 14px; }
-        .topbar { position: sticky; top: 0; z-index: 40; background: #0f172a; color: #fff; padding: 12px 16px; display: flex; justify-content: space-between; align-items: center; }
-        .btn { display: inline-flex; align-items: center; justify-content: center; gap: 6px; padding: 8px 13px; border-radius: 10px; font-weight: 700; font-size: 0.8rem; text-decoration: none; }
-        .btn-primary { background: var(--primary); color: #fff; }
-        .btn-blue-soft { background: var(--blue-soft); color: var(--blue); border: 1px solid rgba(37,99,235,0.3); }
-        .btn-danger { background: var(--danger); color: #fff; }
-        .btn-outline { background: var(--surface-alt); color: var(--text); border: 1px solid var(--border); }
-        .kpi-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 12px; margin-bottom: 16px; }
-        .kpi-card { background: var(--surface); border: 1px solid var(--border); border-radius: 14px; padding: 14px; }
-        .card-panel { background: var(--surface); border: 1px solid var(--border); border-radius: 16px; overflow: hidden; margin-bottom: 16px; }
-        .card-head { padding: 14px 16px; border-bottom: 1px solid var(--border); display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 8px; }
-        .form-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(190px, 1fr)); gap: 10px; }
-        .item-box { border: 1px solid var(--border); border-radius: 13px; padding: 14px; margin-bottom: 10px; background: var(--surface-alt); display: flex; flex-direction: column; gap: 8px; }
-        .cal-grid { display: grid; grid-template-columns: repeat(7, 1fr); gap: 4px; text-align: center; margin-top: 8px; }
-        .cal-day { padding: 8px 2px; border-radius: 8px; font-size: 0.78rem; font-weight: 800; cursor: pointer; }
-        .d-free { background: var(--primary-soft); color: var(--primary); }
-        .d-full { background: var(--amber-soft); color: var(--amber); }
-        .d-booked { background: var(--danger-soft); color: var(--danger); }
-        .bottom-nav { position: fixed; bottom: 0; left: 0; right: 0; z-index: 45; background: var(--surface); border-top: 1px solid var(--border); display: grid; grid-template-columns: repeat(4, 1fr); padding: 6px; }
-        .nav-btn { background: transparent; color: var(--text-muted); font-size: 0.72rem; font-weight: 700; display: flex; flex-direction: column; align-items: center; padding: 6px; border-radius: 10px; }
-        .nav-btn.active { color: var(--primary); background: var(--primary-soft); }
-    </style>
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <meta name="theme-color" content="#0f172a" />
+  <meta name="mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="application-name" content="Admin Villa" />
+  <meta name="package-id" content="com.adminvilla.app" />
+  <meta name="author" content="Vroopz" />
+  <meta name="developer" content="Vroopz" />
+  <meta name="copyright" content="© Vroopz Digital License" />
+  <title>Admin Villa — Staff & Broker Command (by Vroopz)</title>
+  <link id="androidManifestLink" rel="manifest" href="" />
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <style>
+    * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+    body {
+      font-family: 'Plus Jakarta Sans', sans-serif;
+      background: #f1f5f9;
+      color: #0f172a;
+    }
+    .glass-top {
+      background: rgba(15, 23, 42, 0.94);
+      backdrop-filter: blur(16px);
+      -webkit-backdrop-filter: blur(16px);
+    }
+    .glass-dock {
+      background: rgba(255, 255, 255, 0.94);
+      backdrop-filter: blur(18px);
+      -webkit-backdrop-filter: blur(18px);
+      box-shadow: 0 12px 35px -6px rgba(15, 23, 42, 0.18);
+    }
+    .panel-card {
+      background: #ffffff;
+      border: 1px solid #e2e8f0;
+      border-radius: 22px;
+      box-shadow: 0 8px 24px -10px rgba(15, 23, 42, 0.06);
+    }
+    .cal-day-box {
+      min-height: 58px;
+      border-radius: 14px;
+      padding: 6px 2px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 2px;
+      cursor: pointer;
+      border: 1.5px solid transparent;
+      transition: transform 0.12s ease, box-shadow 0.12s ease;
+    }
+    .cal-day-box:active { transform: scale(0.95); }
+    .day-free { background: #ecfdf5; color: #065f46; border-color: #a7f3d0; }
+    .day-busy { background: #fff7ed; color: #9a3412; border-color: #fed7aa; }
+    .day-booked { background: #fef2f2; color: #991b1b; border-color: #fecaca; }
+    .day-past { background: #f8fafc; color: #cbd5e1; border-color: #f1f5f9; cursor: not-allowed; }
+    @keyframes popIn { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: translateY(0); } }
+    .anim-in { animation: popIn 0.25s ease-out; }
+  </style>
+</head>
+<body class="pb-28">
 
+  <div id="pinScreen" class="fixed inset-0 z-50 bg-slate-950 text-white flex flex-col items-center justify-center p-6">
+    <div class="w-full max-w-xs text-center space-y-6">
+      <div class="w-16 h-16 rounded-3xl bg-gradient-to-br from-emerald-500 to-teal-700 mx-auto flex items-center justify-center text-2xl font-extrabold shadow-xl shadow-emerald-500/25">
+        🔐
+      </div>
+      <div>
+        <h1 class="text-xl font-extrabold tracking-tight">Admin Villa</h1>
+        <p class="text-[11px] text-emerald-400 font-bold mt-0.5">com.adminvilla.app • Developer: Vroopz</p>
+        <p class="text-xs text-slate-400 mt-1">Masukkan PIN Staf untuk mengakses sistem (Default: 1234)</p>
+      </div>
+      <div id="pinDots" class="flex justify-center gap-3">
+        <span class="w-3.5 h-3.5 rounded-full bg-slate-700"></span>
+        <span class="w-3.5 h-3.5 rounded-full bg-slate-700"></span>
+        <span class="w-3.5 h-3.5 rounded-full bg-slate-700"></span>
+        <span class="w-3.5 h-3.5 rounded-full bg-slate-700"></span>
+      </div>
+      <div class="grid grid-cols-3 gap-3 pt-2">
+        <button type="button" onclick="pressPin('1')" class="h-14 rounded-2xl bg-white/10 hover:bg-white/20 text-lg font-extrabold">1</button>
+        <button type="button" onclick="pressPin('2')" class="h-14 rounded-2xl bg-white/10 hover:bg-white/20 text-lg font-extrabold">2</button>
+        <button type="button" onclick="pressPin('3')" class="h-14 rounded-2xl bg-white/10 hover:bg-white/20 text-lg font-extrabold">3</button>
+        <button type="button" onclick="pressPin('4')" class="h-14 rounded-2xl bg-white/10 hover:bg-white/20 text-lg font-extrabold">4</button>
+        <button type="button" onclick="pressPin('5')" class="h-14 rounded-2xl bg-white/10 hover:bg-white/20 text-lg font-extrabold">5</button>
+        <button type="button" onclick="pressPin('6')" class="h-14 rounded-2xl bg-white/10 hover:bg-white/20 text-lg font-extrabold">6</button>
+        <button type="button" onclick="pressPin('7')" class="h-14 rounded-2xl bg-white/10 hover:bg-white/20 text-lg font-extrabold">7</button>
+        <button type="button" onclick="pressPin('8')" class="h-14 rounded-2xl bg-white/10 hover:bg-white/20 text-lg font-extrabold">8</button>
+        <button type="button" onclick="pressPin('9')" class="h-14 rounded-2xl bg-white/10 hover:bg-white/20 text-lg font-extrabold">9</button>
+        <button type="button" onclick="clearPin()" class="h-14 rounded-2xl bg-rose-500/20 text-rose-300 text-xs font-extrabold">HAPUS</button>
+        <button type="button" onclick="pressPin('0')" class="h-14 rounded-2xl bg-white/10 hover:bg-white/20 text-lg font-extrabold">0</button>
+        <button type="button" onclick="submitPin()" class="h-14 rounded-2xl bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-extrabold">MASUK</button>
+      </div>
+      <div class="pt-2 space-y-0.5">
+        <p class="text-[11px] text-emerald-400 font-bold">🛡️ Protected System • Digital License © Vroopz</p>
+        <p class="text-[10px] text-slate-500">Package: com.adminvilla.app</p>
+      </div>
+    </div>
+  </div>
 
+  <div id="liveBanner" class="fixed top-16 left-1/2 -translate-x-1/2 z-40 hidden w-[92%] max-w-md bg-slate-900 text-white px-4 py-3 rounded-2xl shadow-2xl border border-emerald-500/40 flex items-center justify-between gap-3">
+    <div class="flex items-center gap-2.5">
+      <span id="bannerIcon" class="text-xl">🔔</span>
+      <div>
+        <div id="bannerTitle" class="text-xs font-extrabold text-emerald-400">Notifikasi Baru</div>
+        <div id="bannerDesc" class="text-[11px] text-slate-300"></div>
+      </div>
+    </div>
+    <button type="button" onclick="hideBanner()" class="text-xs text-slate-400 hover:text-white font-bold">✕</button>
+  </div>
 
-<div id="lock-screen" class="lock-overlay">
-    <div class="lock-box">
-        <div style="font-size:2rem;">🔐</div>
-        <h2 style="font-size:1.15rem; margin-top:6px;">PuncakStay Staff Ops</h2>
-        <p style="font-size:0.78rem; opacity:0.8;">PIN Standar: <strong>1234</strong></p>
-        <div id="pin-dots" class="pin-dots"></div>
-        <div id="pin-err" style="color:#fca5a5; font-size:0.78rem; min-height:18px;"></div>
-        <div class="keypad">
-            <button type="button" class="key-btn" data-pin="1">1</button><button type="button" class="key-btn" data-pin="2">2</button><button type="button" class="key-btn" data-pin="3">3</button>
-            <button type="button" class="key-btn" data-pin="4">4</button><button type="button" class="key-btn" data-pin="5">5</button><button type="button" class="key-btn" data-pin="6">6</button>
-            <button type="button" class="key-btn" data-pin="7">7</button><button type="button" class="key-btn" data-pin="8">8</button><button type="button" class="key-btn" data-pin="9">9</button>
-            <button type="button" class="key-btn" data-pin="C" style="font-size:0.85rem;">Hapus</button><button type="button" class="key-btn" data-pin="0">0</button><button type="button" class="key-btn" data-pin="OK" style="background:#059669; font-size:0.9rem;">Masuk</button>
+  <header class="glass-top text-white sticky top-0 z-30 border-b border-white/10">
+    <div class="max-w-5xl mx-auto px-4 py-3 flex items-center justify-between">
+      <div class="flex items-center gap-2.5">
+        <div class="w-9 h-9 rounded-xl bg-gradient-to-br from-emerald-500 to-teal-600 flex items-center justify-center font-extrabold text-sm shadow">
+          AV
         </div>
-    </div>
-</div>
-
-<header class="topbar">
-    <strong>🏢 PuncakStay Ops</strong>
-    <div style="display:flex; gap:6px;">
-        <button type="button" id="btn-sync" class="btn" style="background:#059669; color:#fff;">🔄 Sync</button>
-        <button type="button" id="btn-lock" class="btn" style="background:rgba(255,255,255,0.15); color:#fff;">🔒 Kunci</button>
-    </div>
-</header>
-
-<main class="container">
-    <div class="kpi-grid">
-        <div class="kpi-card"><div style="font-size:0.72rem; color:var(--text-muted);">PESANAN AKTIF</div><strong id="kpi-orders" style="font-size:1.2rem;">0</strong></div>
-        <div class="kpi-card"><div style="font-size:0.72rem; color:var(--text-muted);">OMZET BRUTO</div><strong id="kpi-gross" style="font-size:1.2rem; color:var(--blue);">Rp 0</strong></div>
-        <div class="kpi-card"><div style="font-size:0.72rem; color:var(--text-muted);">PROFIT BERSIH</div><strong id="kpi-profit" style="font-size:1.2rem; color:var(--primary);">Rp 0</strong></div>
-    </div>
-
-    <section id="tab-orders" class="tab-sec">
-        <div class="card-panel">
-            <div class="card-head"><strong>📥 Pesanan Masuk Real-Time</strong></div>
-            <div style="padding:16px;" id="orders-container"></div>
+        <div>
+          <div class="text-sm font-extrabold leading-none flex items-center gap-1.5">
+            Admin Villa
+            <span class="text-[9px] px-1.5 py-0.5 rounded bg-emerald-500/20 text-emerald-300 font-bold">LIVE</span>
+          </div>
+          <span class="text-[10px] text-slate-400">Owner WA: 0896-0119-6227 • © Vroopz</span>
         </div>
+      </div>
+      <div class="flex items-center gap-2">
+        <button type="button" id="btnInstallAndroid" onclick="triggerAndroidInstall()" class="hidden px-3 py-1.5 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white text-[11px] font-extrabold shadow">
+          📲 Install App
+        </button>
+        <button type="button" onclick="manualSyncAll()" class="px-3 py-1.5 rounded-xl bg-white/10 hover:bg-white/20 text-[11px] font-bold transition">
+          🔄 Sync
+        </button>
+        <button type="button" onclick="lockApp()" class="px-3 py-1.5 rounded-xl bg-rose-500/20 hover:bg-rose-500/30 text-rose-300 text-[11px] font-bold">
+          🔒 Kunci
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <main class="max-w-5xl mx-auto px-4 pt-5 space-y-5">
+
+    <section class="grid grid-cols-2 sm:grid-cols-4 gap-3">
+      <div class="panel-card p-3.5">
+        <span class="text-[10px] font-bold uppercase text-slate-400">🆕 Booking Baru</span>
+        <div id="kpiBooking" class="text-xl font-extrabold text-slate-900 mt-1">0</div>
+      </div>
+      <div class="panel-card p-3.5">
+        <span class="text-[10px] font-bold uppercase text-amber-600">💳 Sudah DP</span>
+        <div id="kpiDp" class="text-xl font-extrabold text-amber-600 mt-1">0</div>
+      </div>
+      <div class="panel-card p-3.5">
+        <span class="text-[10px] font-bold uppercase text-emerald-600">✅ Sudah Lunas</span>
+        <div id="kpiLunas" class="text-xl font-extrabold text-emerald-600 mt-1">0</div>
+      </div>
+      <div class="panel-card p-3.5">
+        <span class="text-[10px] font-bold uppercase text-indigo-600">💰 Omzet Masuk</span>
+        <div id="kpiRevenue" class="text-base sm:text-lg font-extrabold text-indigo-700 mt-1">Rp 0</div>
+      </div>
     </section>
 
-    <section id="tab-calendar" class="tab-sec hidden">
-        <div class="card-panel">
-            <div class="card-head">
-                <strong>📅 Atur Tanggal Kosong / Penuh / Dibooking</strong>
-                <select id="cal-villa-select" style="max-width:240px;"></select>
-            </div>
-            <div style="padding:16px;">
-                <p style="font-size:0.8rem; color:var(--text-sub);">Ketuk tanggal untuk ganti status: 🟢 Kosong → 🟠 Penuh → 🔴 Sudah Dibooking.</p>
-                <div id="cal-months-grid"></div>
-                <button type="button" id="btn-reset-cal" class="btn btn-danger" style="margin-top:14px;">🗑️ Kosongkan Semua Jadwal</button>
-            </div>
-        </div>
+    <section id="tab-orders" class="space-y-4 anim-in">
+      <div class="panel-card p-2 grid grid-cols-3 gap-1.5">
+        <button type="button" onclick="switchOrderMenu('BOOKING')" id="menuBtn-BOOKING" class="py-2.5 px-2 rounded-xl text-xs font-extrabold transition flex items-center justify-center gap-1.5 bg-slate-900 text-white shadow">
+          <span>🆕 Booking</span>
+          <span id="badge-BOOKING" class="px-1.5 py-0.2 rounded-full bg-white/20 text-[10px]">0</span>
+        </button>
+        <button type="button" onclick="switchOrderMenu('DP')" id="menuBtn-DP" class="py-2.5 px-2 rounded-xl text-xs font-extrabold transition flex items-center justify-center gap-1.5 text-slate-600 hover:bg-slate-100">
+          <span>💳 DP</span>
+          <span id="badge-DP" class="px-1.5 py-0.2 rounded-full bg-amber-100 text-amber-800 text-[10px]">0</span>
+        </button>
+        <button type="button" onclick="switchOrderMenu('LUNAS')" id="menuBtn-LUNAS" class="py-2.5 px-2 rounded-xl text-xs font-extrabold transition flex items-center justify-center gap-1.5 text-slate-600 hover:bg-slate-100">
+          <span>✅ Lunas</span>
+          <span id="badge-LUNAS" class="px-1.5 py-0.2 rounded-full bg-emerald-100 text-emerald-800 text-[10px]">0</span>
+        </button>
+      </div>
+
+      <div id="ordersContainer" class="space-y-3"></div>
     </section>
 
-    <section id="tab-villas" class="tab-sec hidden">
-        <div class="card-panel">
-            <div class="card-head">
-                <strong>🏡 Katalog Villa &amp; Upload Foto</strong>
-                <button type="button" id="btn-new-villa" class="btn btn-primary">+ Villa Baru</button>
-            </div>
-            <div style="padding:16px;" id="villas-admin-list"></div>
+    <section id="tab-calendar" class="hidden space-y-4 anim-in">
+      <div class="panel-card p-4 sm:p-6 space-y-4">
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pb-3 border-b border-slate-100">
+          <div>
+            <h2 class="text-base font-extrabold text-slate-900">📅 Kalender Ketersediaan Unit</h2>
+            <p class="text-xs text-slate-500 mt-0.5">Ketuk kotak tanggal untuk ubah status secara berurutan.</p>
+          </div>
+          <select id="calVillaSelect" onchange="renderStaffCalendar()" class="px-3.5 py-2.5 rounded-xl bg-slate-900 text-white text-xs font-extrabold focus:outline-none">
+          </select>
         </div>
-        <form id="form-villa-editor" class="card-panel hidden">
-            <div class="card-head"><strong id="ed-heading">Edit Villa</strong><button type="button" id="btn-close-ed" class="btn btn-outline">Tutup</button></div>
-            <div style="padding:16px;" class="form-grid">
-                <input type="hidden" id="ed-id">
-                <input type="text" id="ed-name" placeholder="Nama Villa *" required="">
-                <input type="text" id="ed-area" placeholder="Area (misal: Cisarua)" value="Cisarua">
-                <input type="number" id="ed-wd-sell" placeholder="Harga Jual Weekday" value="1800000">
-                <input type="number" id="ed-wd-nett" placeholder="Harga Nett Owner WD" value="1500000">
-                <input type="number" id="ed-we-sell" placeholder="Harga Jual Weekend" value="2600000">
-                <input type="number" id="ed-we-nett" placeholder="Harga Nett Owner WE" value="2200000">
-                <input type="number" id="ed-dp" placeholder="DP Pengunci" value="350000">
-                <input type="file" id="ed-photo-file" accept="image/*">
-                <button type="submit" class="btn btn-primary">💾 Simpan &amp; Sinkronkan</button>
-            </div>
+
+        <div class="flex items-center justify-between bg-slate-50 p-2.5 rounded-2xl border border-slate-200/80">
+          <button type="button" onclick="shiftCalendarMonth(-1)" class="w-9 h-9 rounded-xl bg-white hover:bg-slate-100 border border-slate-200 font-extrabold text-slate-700 flex items-center justify-center shadow-sm">
+            ‹
+          </button>
+          <div class="text-center">
+            <span id="calMonthTitle" class="text-sm sm:text-base font-extrabold text-slate-900 tracking-tight">Desember 2026</span>
+          </div>
+          <button type="button" onclick="shiftCalendarMonth(1)" class="w-9 h-9 rounded-xl bg-white hover:bg-slate-100 border border-slate-200 font-extrabold text-slate-700 flex items-center justify-center shadow-sm">
+            ›
+          </button>
+        </div>
+
+        <div class="flex flex-wrap items-center justify-center gap-2 sm:gap-4 text-[11px] font-bold">
+          <span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-emerald-50 text-emerald-700 border border-emerald-200">
+            <span class="w-2 h-2 rounded-full bg-emerald-500"></span> Kosong
+          </span>
+          <span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-orange-50 text-orange-700 border border-orange-200">
+            <span class="w-2 h-2 rounded-full bg-orange-500"></span> Penuh (Manual)
+          </span>
+          <span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-rose-50 text-rose-700 border border-rose-200">
+            <span class="w-2 h-2 rounded-full bg-rose-500"></span> Terbooking
+          </span>
+        </div>
+
+        <div class="grid grid-cols-7 gap-1.5 text-center text-[11px] font-extrabold text-slate-500 uppercase tracking-wider pt-1">
+          <div class="text-rose-500">Min</div>
+          <div>Sen</div>
+          <div>Sel</div>
+          <div>Rab</div>
+          <div>Kam</div>
+          <div class="text-emerald-600">Jum</div>
+          <div class="text-emerald-600">Sab</div>
+        </div>
+
+        <div id="staffCalendarGrid" class="grid grid-cols-7 gap-1.5"></div>
+
+        <div class="pt-3 border-t border-slate-100 flex flex-col sm:flex-row sm:items-center justify-between gap-2.5">
+          <span class="text-[11px] text-slate-500">Setiap ketukan tanggal langsung tersinkron ke website pelanggan.</span>
+          <button type="button" onclick="resetAllCalendar()" class="px-3.5 py-2 rounded-xl bg-rose-50 hover:bg-rose-100 text-rose-700 text-xs font-extrabold self-start sm:self-auto">
+            🗑️ Kosongkan Semua Jadwal
+          </button>
+        </div>
+      </div>
+    </section>
+
+    <section id="tab-catalog" class="hidden space-y-5 anim-in">
+      <div class="panel-card p-4 sm:p-5 space-y-4">
+        <div class="flex items-center justify-between">
+          <div>
+            <h2 class="text-base font-extrabold text-slate-900">🏡 Katalog Villa & Foto</h2>
+            <p class="text-xs text-slate-500">Tambah, ubah harga, fasilitas, atau unggah foto villa.</p>
+          </div>
+          <button type="button" onclick="openVillaEditor()" class="px-3.5 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-extrabold shadow">
+            + Tambah Villa
+          </button>
+        </div>
+        <div id="staffVillaList" class="space-y-3"></div>
+      </div>
+
+      <div class="panel-card p-4 sm:p-5 space-y-4">
+        <div>
+          <h2 class="text-base font-extrabold text-slate-900">🛎️ Tambahan Ekstra (Di Luar Order Villa)</h2>
+          <p class="text-xs text-slate-500">Atur ekstra kasur/bed, paket makanan, BBQ, kayu bakar, dll.</p>
+        </div>
+
+        <form onsubmit="addExtraItem(event)" class="grid grid-cols-1 sm:grid-cols-4 gap-2.5 bg-slate-50 p-3 rounded-2xl border border-slate-200">
+          <input type="text" id="newAddonName" required placeholder="Nama item (cth: Extra Kasur)" class="px-3 py-2 rounded-xl bg-white border border-slate-200 text-xs font-semibold" />
+          <input type="number" id="newAddonPrice" required min="1000" placeholder="Harga (cth: 150000)" class="px-3 py-2 rounded-xl bg-white border border-slate-200 text-xs font-semibold" />
+          <input type="text" id="newAddonUnit" placeholder="Satuan (cth: per unit/mlm)" class="px-3 py-2 rounded-xl bg-white border border-slate-200 text-xs font-semibold" />
+          <button type="submit" class="py-2 px-3 rounded-xl bg-slate-900 hover:bg-emerald-600 text-white text-xs font-extrabold transition">
+            + Tambah Ekstra
+          </button>
         </form>
+
+        <div id="staffAddonList" class="space-y-2"></div>
+      </div>
     </section>
 
-    <section id="tab-settings" class="tab-sec hidden">
-        <div class="card-panel">
-            <div class="card-head"><strong>💾 Backup &amp; Restore Data</strong></div>
-            <div style="padding:16px; display:flex; gap:8px; flex-wrap:wrap;">
-                <button type="button" id="btn-backup" class="btn btn-blue-soft">⬇ Download Backup JSON</button>
-                <label class="btn btn-outline" style="cursor:pointer;">⬆ Restore JSON<input type="file" id="restore-input" accept=".json" class="hidden"></label>
-            </div>
+    <section id="tab-settings" class="hidden space-y-5 anim-in">
+      <div class="panel-card p-4 sm:p-5 space-y-4">
+        <div>
+          <h2 class="text-base font-extrabold text-slate-900">🤖 Kirim Otomatis ke WhatsApp Owner (Tanpa Klik Pelanggan)</h2>
+          <p class="text-xs text-slate-500">Hubungkan API Key WhatsApp (CallMeBot gratis / Fonnte) agar setiap booking & konfirmasi pembayaran otomatis terkirim ke nomor WhatsApp Owner di latar belakang.</p>
         </div>
+
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+          <div>
+            <label class="block text-xs font-bold text-slate-700 mb-1">Nomor WhatsApp Owner Tujuan</label>
+            <input type="text" id="setWaAdmin" placeholder="6289601196227" class="w-full px-3.5 py-2.5 rounded-xl bg-slate-50 border border-slate-200 text-xs font-bold" />
+          </div>
+          <div>
+            <label class="block text-xs font-bold text-slate-700 mb-1">Provider Gateway Otomatis</label>
+            <select id="setWaProvider" class="w-full px-3.5 py-2.5 rounded-xl bg-slate-50 border border-slate-200 text-xs font-bold">
+              <option value="callmebot">CallMeBot WhatsApp API (Gratis)</option>
+              <option value="fonnte">Fonnte WhatsApp API</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+          <div>
+            <label class="block text-xs font-bold text-slate-700 mb-1">API Key / Token WhatsApp</label>
+            <input type="text" id="setWaApiKey" placeholder="Masukkan API Key CallMeBot / Fonnte" class="w-full px-3.5 py-2.5 rounded-xl bg-slate-50 border border-slate-200 text-xs font-semibold" />
+          </div>
+          <div>
+            <label class="block text-xs font-bold text-slate-700 mb-1">Custom Webhook URL (Opsional)</label>
+            <input type="url" id="setWaWebhook" placeholder="https://..." class="w-full px-3.5 py-2.5 rounded-xl bg-slate-50 border border-slate-200 text-xs font-semibold" />
+          </div>
+        </div>
+
+        <div class="bg-emerald-50 border border-emerald-200 rounded-xl p-3 text-[11px] text-emerald-800 leading-relaxed">
+          <strong>Cara dapat API Key Gratis (CallMeBot):</strong> Simpan nomor <strong>+34 644 71 98 38</strong> di HP Owner (089601196227), lalu kirim pesan WA berisi: <code>I allow callmebot to send me messages</code>. Anda akan langsung dibalas API Key untuk ditempel di kolom di atas.
+        </div>
+
+        <button type="button" onclick="savePaymentSettings()" class="w-full sm:w-auto px-5 py-2.5 rounded-xl bg-slate-900 hover:bg-emerald-600 text-white text-xs font-extrabold transition">
+          💾 Simpan & Sinkronkan Pengaturan WhatsApp
+        </button>
+      </div>
+
+      <div class="panel-card p-4 sm:p-5 space-y-4">
+        <div>
+          <h2 class="text-base font-extrabold text-slate-900">💳 QRIS & Rekening Bank Transfer</h2>
+          <p class="text-xs text-slate-500">Otomatis tampil di halaman pembayaran pelanggan.</p>
+        </div>
+
+        <div class="bg-slate-50 border border-slate-200 rounded-2xl p-4 flex flex-col sm:flex-row items-center gap-4">
+          <div class="w-28 h-28 rounded-2xl bg-white border border-slate-200 flex items-center justify-center overflow-hidden shrink-0">
+            <img id="previewQrisImg" src="" alt="QRIS" class="w-full h-full object-contain hidden" />
+            <span id="previewQrisEmpty" class="text-[11px] text-slate-400 font-bold text-center px-2">Belum Ada QRIS</span>
+          </div>
+          <div class="flex-1 space-y-2 text-center sm:text-left">
+            <div class="text-xs font-extrabold text-slate-800">Upload Gambar QRIS Resmi</div>
+            <p class="text-[11px] text-slate-500">Pilih file gambar QRIS (JPG/PNG). Otomatis dikompres agar ringan & cepat tampil.</p>
+            <div class="flex flex-wrap justify-center sm:justify-start gap-2">
+              <label class="px-3.5 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-extrabold cursor-pointer">
+                📤 Upload QRIS
+                <input type="file" accept="image/*" onchange="handleUploadQris(event)" class="hidden" />
+              </label>
+              <button type="button" onclick="removeQris()" class="px-3 py-2 rounded-xl bg-rose-50 text-rose-600 text-xs font-bold">
+                Hapus QRIS
+              </button>
+            </div>
+          </div>
+        </div>
+
+        <div class="space-y-2.5">
+          <div class="text-xs font-extrabold text-slate-800">Daftar Rekening Bank Transfer</div>
+          <form onsubmit="addBankAccount(event)" class="grid grid-cols-1 sm:grid-cols-4 gap-2 bg-slate-50 p-3 rounded-2xl border border-slate-200">
+            <input type="text" id="newBankName" required placeholder="Nama Bank (BCA/BRI)" class="px-3 py-2 rounded-xl bg-white border border-slate-200 text-xs font-semibold" />
+            <input type="text" id="newBankNum" required placeholder="Nomor Rekening" class="px-3 py-2 rounded-xl bg-white border border-slate-200 text-xs font-semibold" />
+            <input type="text" id="newBankHolder" required placeholder="Atas Nama" class="px-3 py-2 rounded-xl bg-white border border-slate-200 text-xs font-semibold" />
+            <button type="submit" class="py-2 px-3 rounded-xl bg-emerald-600 text-white text-xs font-extrabold">+ Tambah Bank</button>
+          </form>
+          <div id="staffBankList" class="space-y-2"></div>
+        </div>
+      </div>
+
+      <div class="panel-card p-4 sm:p-5 space-y-3">
+        <h2 class="text-base font-extrabold text-slate-900">🔔 Nada Dering Custom Pesanan Masuk</h2>
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+          <div>
+            <label class="block text-xs font-bold text-slate-700 mb-1">Pilih Nada Dering</label>
+            <select id="ringtonePreset" onchange="saveRingtonePreset()" class="w-full px-3.5 py-2.5 rounded-xl bg-slate-50 border border-slate-200 text-xs font-bold">
+              <option value="chime">1. Modern Hotel Chime</option>
+              <option value="bell">2. Resepsionis Bell</option>
+              <option value="alert">3. Sirine Pesanan Cepat</option>
+              <option value="custom">4. File Audio MP3/WAV Upload</option>
+            </select>
+          </div>
+          <div>
+            <label class="block text-xs font-bold text-slate-700 mb-1">Upload Nada Dering Sendiri (MP3/WAV)</label>
+            <input type="file" accept="audio/*" onchange="uploadCustomRingtone(event)" class="w-full text-xs text-slate-600 file:mr-3 file:py-2 file:px-3 file:rounded-xl file:border-0 file:bg-slate-900 file:text-white file:font-bold" />
+          </div>
+        </div>
+        <button type="button" onclick="playNotificationRingtone()" class="px-4 py-2 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-extrabold">
+          🔊 Tes Bunyi Nada Dering
+        </button>
+      </div>
+
+      <div class="panel-card p-4 sm:p-5 space-y-3">
+        <h2 class="text-base font-extrabold text-slate-900">🔐 Ganti PIN Aplikasi Staf</h2>
+        <div class="flex gap-2 max-w-sm">
+          <input type="password" id="newPinInput" maxlength="4" placeholder="PIN 4 Angka Baru" class="flex-1 px-3.5 py-2 rounded-xl bg-slate-50 border border-slate-200 text-xs font-bold" />
+          <button type="button" onclick="changeStaffPin()" class="px-4 py-2 rounded-xl bg-slate-900 text-white text-xs font-extrabold">Ubah PIN</button>
+        </div>
+
+        <div class="mt-4 p-4 rounded-2xl bg-slate-950 text-white border border-emerald-500/30 space-y-1.5">
+          <div class="flex items-center justify-between">
+            <span class="text-xs font-extrabold text-emerald-400">🛡️ Digital Signature & Online License</span>
+            <span class="text-[10px] px-2 py-0.5 rounded-full bg-emerald-500/20 text-emerald-300 font-bold">VERIFIED</span>
+          </div>
+          <div class="text-[11px] text-slate-300">App Name: <strong>Admin Villa</strong> • Package: <code class="text-emerald-300">com.adminvilla.app</code></div>
+          <div class="text-[11px] text-slate-400">Developer & Digital Copyright Signature: <strong class="text-white">© Vroopz</strong> • All Rights Reserved</div>
+        </div>
+      </div>
     </section>
-</main>
 
-<nav class="bottom-nav">
-    <button type="button" class="nav-btn active" data-tab="orders">📥 Pesanan</button>
-    <button type="button" class="nav-btn" data-tab="calendar">📅 Jadwal</button>
-    <button type="button" class="nav-btn" data-tab="villas">🏡 Katalog</button>
-    <button type="button" class="nav-btn" data-tab="settings">💾 Backup</button>
-</nav>
+    <footer class="text-center py-4 space-y-1">
+      <div class="inline-flex items-center gap-1.5 px-3.5 py-1 rounded-full bg-slate-900 text-emerald-400 font-bold text-[11px] shadow-sm">
+        🛡️ Admin Villa (com.adminvilla.app) • Digital License © Vroopz
+      </div>
+      <p class="text-[10px] text-slate-400">Official Licensed Android & Cloud Sync Software by Vroopz</p>
+    </footer>
 
-<script>
-(function() {
-    'use strict';
-    const PUB_KEY = 'puncakstay_staff_public_cache_v2';
-    const WEB_KEY = 'puncakstay_customer_cache_v1';
-    const PRIV_KEY = 'puncakstay_staff_private_cache_v2';
-    const RELAY = 'puncakstay_live_sync_v1_89601196227';
+  </main>
 
-    function pad(n) { return String(n).padStart(2, '0'); }
-    function dateToStr(d) { return d.getFullYear() + '-' + pad(d.getMonth() + 1) + '-' + pad(d.getDate()); }
-    function strToDate(s) { const p = String(s || '').split('-').map(Number); return new Date(p[0], p[1] - 1, p[2], 12, 0, 0); }
-    function plusDays(s, days) { const d = strToDate(s); d.setDate(d.getDate() + days); return dateToStr(d); }
-    function fmtRp(n) { return 'Rp ' + Math.round(Number(n) || 0).toLocaleString('id-ID'); }
-    function waUrl(phone, text) { let p = String(phone || '').replace(/\D/g, ''); if (p.startsWith('0')) p = '62' + p.slice(1); return 'https://wa.me/' + (p || '6289601196227') + '?text=' + encodeURIComponent(text); }
+  <div id="villaEditorModal" class="fixed inset-0 z-50 hidden bg-slate-950/75 backdrop-blur-sm overflow-y-auto p-4">
+    <div class="max-w-lg mx-auto bg-white rounded-3xl p-5 sm:p-6 shadow-2xl space-y-4 my-6">
+      <div class="flex items-center justify-between">
+        <h3 id="villaEditorTitle" class="text-lg font-extrabold text-slate-900">Tambah / Edit Villa</h3>
+        <button type="button" onclick="closeVillaEditor()" class="w-8 h-8 rounded-full bg-slate-100 font-bold">✕</button>
+      </div>
+      <form onsubmit="saveVillaForm(event)" class="space-y-3 text-xs">
+        <input type="hidden" id="editVillaId" />
+        <div>
+          <label class="font-bold text-slate-700 block mb-1">Nama Villa *</label>
+          <input type="text" id="editVillaName" required class="w-full px-3.5 py-2 rounded-xl bg-slate-50 border border-slate-200 font-bold" />
+        </div>
+        <div class="grid grid-cols-2 gap-2.5">
+          <div>
+            <label class="font-bold text-slate-700 block mb-1">Lokasi</label>
+            <input type="text" id="editVillaLoc" required value="Cisarua, Puncak" class="w-full px-3.5 py-2 rounded-xl bg-slate-50 border border-slate-200 font-semibold" />
+          </div>
+          <div>
+            <label class="font-bold text-slate-700 block mb-1">Maksimal Tamu</label>
+            <input type="number" id="editVillaMax" required value="20" class="w-full px-3.5 py-2 rounded-xl bg-slate-50 border border-slate-200 font-semibold" />
+          </div>
+        </div>
+        <div class="grid grid-cols-3 gap-2">
+          <div>
+            <label class="font-bold text-slate-700 block mb-1">Harga Weekday</label>
+            <input type="number" id="editVillaWd" required value="2500000" class="w-full px-3.5 py-2 rounded-xl bg-slate-50 border border-slate-200 font-bold" />
+          </div>
+          <div>
+            <label class="font-bold text-slate-700 block mb-1">Harga Weekend</label>
+            <input type="number" id="editVillaWe" required value="3500000" class="w-full px-3.5 py-2 rounded-xl bg-slate-50 border border-slate-200 font-bold" />
+          </div>
+          <div>
+            <label class="font-bold text-slate-700 block mb-1">Harga Transit</label>
+            <input type="number" id="editVillaTr" required value="1500000" class="w-full px-3.5 py-2 rounded-xl bg-slate-50 border border-slate-200 font-bold" />
+          </div>
+        </div>
+        <div class="grid grid-cols-2 gap-2.5">
+          <div>
+            <label class="font-bold text-slate-700 block mb-1">Jumlah Kamar Tidur</label>
+            <input type="number" id="editVillaBed" required value="4" class="w-full px-3.5 py-2 rounded-xl bg-slate-50 border border-slate-200 font-semibold" />
+          </div>
+          <div>
+            <label class="font-bold text-slate-700 block mb-1">Jumlah Kamar Mandi</label>
+            <input type="number" id="editVillaBath" required value="3" class="w-full px-3.5 py-2 rounded-xl bg-slate-50 border border-slate-200 font-semibold" />
+          </div>
+        </div>
+        <div>
+          <label class="font-bold text-slate-700 block mb-1">Deskripsi Villa</label>
+          <textarea id="editVillaDesc" rows="2" class="w-full px-3.5 py-2 rounded-xl bg-slate-50 border border-slate-200 font-medium"></textarea>
+        </div>
+        <div>
+          <label class="font-bold text-slate-700 block mb-1">Fasilitas (pisahkan dengan koma)</label>
+          <input type="text" id="editVillaFac" placeholder="Private Pool, WiFi, Karaoke, BBQ" class="w-full px-3.5 py-2 rounded-xl bg-slate-50 border border-slate-200 font-semibold" />
+        </div>
+        <div>
+          <label class="font-bold text-slate-700 block mb-1">Upload Foto Villa (Bisa pilih beberapa foto sekaligus)</label>
+          <input type="file" accept="image/*" multiple onchange="handleVillaPhotosUpload(event)" class="w-full text-xs file:mr-3 file:py-2 file:px-3 file:rounded-xl file:border-0 file:bg-emerald-600 file:text-white file:font-bold" />
+          <div id="editVillaPhotoPreview" class="flex gap-2 overflow-x-auto pt-2"></div>
+        </div>
+        <button type="submit" class="w-full py-3 rounded-2xl bg-slate-900 hover:bg-emerald-600 text-white font-extrabold text-xs shadow-lg">
+          Simpan & Sinkronkan ke Website Pelanggan
+        </button>
+      </form>
+    </div>
+  </div>
 
-    let pubData = {
-        settings: { brandName: 'PuncakStay', adminWa: '6289601196227', bankInfo: 'BCA 8830-4521-90 a.n. PuncakStay Agency' },
-        villas: [
-            { id: 'v-1', name: 'Villa Sanggabuana Sky Pool', area: 'Cisarua', priceWd: 1900000, priceWe: 2800000, dpFee: 350000, capacity: 15, bedrooms: 3, bathrooms: 3, active: true, photos: [{ url: 'https://images.unsplash.com/photo-1613490493576-7fde63acd811?auto=format&fit=crop&w=800&q=80' }] },
-            { id: 'v-2', name: 'Villa Bale Bambu Resort', area: 'Megamendung', priceWd: 1450000, priceWe: 2150000, dpFee: 300000, capacity: 12, bedrooms: 2, bathrooms: 2, active: true, photos: [{ url: 'https://images.unsplash.com/photo-1512917774080-9991f1c4c750?auto=format&fit=crop&w=800&q=80' }] }
-        ],
-        bookings: []
+  <nav class="fixed bottom-4 left-1/2 -translate-x-1/2 z-30 w-[94%] max-w-md glass-dock rounded-full p-1.5 border border-slate-200/80 grid grid-cols-4 gap-1">
+    <button type="button" onclick="switchMainTab('orders')" id="nav-orders" class="py-2.5 rounded-full bg-slate-900 text-white text-[11px] font-extrabold transition">
+      📋 Pesanan
+    </button>
+    <button type="button" onclick="switchMainTab('calendar')" id="nav-calendar" class="py-2.5 rounded-full text-slate-600 hover:bg-slate-100 text-[11px] font-extrabold transition">
+      📅 Jadwal
+    </button>
+    <button type="button" onclick="switchMainTab('catalog')" id="nav-catalog" class="py-2.5 rounded-full text-slate-600 hover:bg-slate-100 text-[11px] font-extrabold transition">
+      🏡 Katalog
+    </button>
+    <button type="button" onclick="switchMainTab('settings')" id="nav-settings" class="py-2.5 rounded-full text-slate-600 hover:bg-slate-100 text-[11px] font-extrabold transition">
+      ⚙️ Atur
+    </button>
+  </nav>
+
+  <script>
+    (function(){
+      document.addEventListener("contextmenu", e => e.preventDefault());
+      document.addEventListener("keydown", e => {
+        if (
+          e.key === "F12" ||
+          (e.ctrlKey && e.shiftKey && ["I","J","C","K"].includes(e.key.toUpperCase())) ||
+          (e.ctrlKey && ["U","S"].includes(e.key.toUpperCase()))
+        ) {
+          e.preventDefault();
+          return false;
+        }
+      });
+    })();
+
+    const SYNC_CHANNEL = "puncakstay_vroopz_sync_v4";
+    const STAFF_DB_KEY = "admin_villa_vroopz_db_v4";
+    const OWNER_WA_DEFAULT = "6289601196227";
+
+    const DEFAULT_VILLAS = [
+      {
+        id: "v1",
+        name: "Villa Emerald Forest",
+        location: "Cisarua, Puncak",
+        priceWeekday: 2500000,
+        priceWeekend: 3500000,
+        priceTransit: 1500000,
+        bedrooms: 4,
+        bathrooms: 3,
+        maxGuests: 20,
+        desc: "Villa modern dengan private heated pool, pemandangan gunung Pangrango langsung, area BBQ luas, dan karaoke keluarga.",
+        facilities: ["Private Pool", "WiFi Cepat", "Smart TV & Karaoke", "Alat BBQ", "Dapur Lengkap", "Parkir 5 Mobil"],
+        photos: [
+          "https://images.unsplash.com/photo-1613490493576-7fde63acd811?auto=format&fit=crop&w=900&q=80",
+          "https://images.unsplash.com/photo-1512917774080-9991f1c4c750?auto=format&fit=crop&w=900&q=80",
+          "https://images.unsplash.com/photo-1600596542815-ffad4c1539a9?auto=format&fit=crop&w=900&q=80"
+        ]
+      },
+      {
+        id: "v2",
+        name: "Villa Sky Glass Pine",
+        location: "Tugu Utara, Puncak",
+        priceWeekday: 3200000,
+        priceWeekend: 4500000,
+        priceTransit: 1900000,
+        bedrooms: 5,
+        bathrooms: 4,
+        maxGuests: 25,
+        desc: "Desain kaca estetik di tengah hutan pinus sejuk, infinity pool menghadap lembah, rooftop santai, dan billiard.",
+        facilities: ["Infinity Pool", "Meja Billiard", "Rooftop Lounge", "WiFi 100Mbps", "Water Heater", "Gazebo BBQ"],
+        photos: [
+          "https://images.unsplash.com/photo-1600585154340-be6161a56a0c?auto=format&fit=crop&w=900&q=80",
+          "https://images.unsplash.com/photo-1600607687939-ce8a6c25118c?auto=format&fit=crop&w=900&q=80",
+          "https://images.unsplash.com/photo-1564013799919-ab600027ffc6?auto=format&fit=crop&w=900&q=80"
+        ]
+      },
+      {
+        id: "v3",
+        name: "Villa Royal Mountain",
+        location: "Megamendung, Puncak",
+        priceWeekday: 1800000,
+        priceWeekend: 2600000,
+        priceTransit: 1100000,
+        bedrooms: 3,
+        bathrooms: 2,
+        maxGuests: 15,
+        desc: "Pilihan favorit keluarga kecil & gathering intim dengan halaman rumput hijau, kolam renang bersih, dan akses bebas macet.",
+        facilities: ["Kolam Renang", "Halaman Luas", "Karaoke Set", "Kitchen Set", "Dispenser & Galon", "WiFi"],
+        photos: [
+          "https://images.unsplash.com/photo-1580587771525-78b9dba3b914?auto=format&fit=crop&w=900&q=80",
+          "https://images.unsplash.com/photo-1576941089067-2de3c901e126?auto=format&fit=crop&w=900&q=80",
+          "https://images.unsplash.com/photo-1598228723793-52759bba239c?auto=format&fit=crop&w=900&q=80"
+        ]
+      }
+    ];
+
+    const DEFAULT_ADDONS = [
+      { id: "ext1", name: "Extra Bed / Kasur Tambahan", price: 150000, unit: "per unit / malam" },
+      { id: "ext2", name: "Paket BBQ Kambing / Ayam + Arang", price: 350000, unit: "per paket" },
+      { id: "ext3", name: "Paket Katering Makanan (10 Porsi)", price: 450000, unit: "per paket" },
+      { id: "ext4", name: "Kayu Bakar Api Unggun", price: 100000, unit: "per ikat besar" }
+    ];
+
+    let db = {
+      pin: "1234",
+      villas: JSON.parse(JSON.stringify(DEFAULT_VILLAS)),
+      addons: JSON.parse(JSON.stringify(DEFAULT_ADDONS)),
+      payment: {
+        waAdmin: OWNER_WA_DEFAULT,
+        waGatewayProvider: "callmebot",
+        waApiKey: "",
+        waWebhookUrl: "",
+        qrisImage: "",
+        banks: [
+          { bank: "BCA", number: "7380192837", holder: "PT PuncakStay Indonesia" },
+          { bank: "MANDIRI", number: "1330098765432", holder: "PT PuncakStay Indonesia" }
+        ]
+      },
+      availability: {},
+      orders: [],
+      processedMsgIds: [],
+      ringtonePreset: "chime",
+      customRingtoneData: ""
     };
-    let privData = { ownerDeals: { 'v-1': { nettWd: 1550000, nettWe: 2350000 }, 'v-2': { nettWd: 1200000, nettWe: 1850000 } } };
-    try { const r = localStorage.getItem(PUB_KEY) || localStorage.getItem(WEB_KEY); if (r) pubData = JSON.parse(r); } catch (e) {}
-    try { const r2 = localStorage.getItem(PRIV_KEY); if (r2) privData = JSON.parse(r2); } catch (e) {}
 
-    function saveAll() {
-        try {
-            const s = JSON.stringify(pubData);
-            localStorage.setItem(PUB_KEY, s);
-            localStorage.setItem(WEB_KEY, s);
-            localStorage.setItem(PRIV_KEY, JSON.stringify(privData));
-        } catch (e) {}
+    let activeOrderMenu = "BOOKING";
+    let enteredPin = "";
+    let tempUploadPhotos = [];
+    let calMonthOffset = 0;
+
+    function loadDb() {
+      try {
+        const raw = localStorage.getItem(STAFF_DB_KEY);
+        if (raw) {
+          const parsed = JSON.parse(raw);
+          db = { ...db, ...parsed };
+          if (!db.payment.waAdmin || db.payment.waAdmin === "6281234567890") {
+            db.payment.waAdmin = OWNER_WA_DEFAULT;
+          }
+        }
+      } catch (e) {}
     }
 
-    async function pushCloud() {
-        try {
-            await fetch('https://ntfy.sh/' + RELAY, {
-                method: 'POST',
-                body: JSON.stringify({ type: 'STAFF_STATE_SYNC', ts: Date.now(), settings: pubData.settings, villas: pubData.villas, bookings: pubData.bookings })
-            });
-        } catch (e) {}
+    function saveDb() {
+      try {
+        if (db.processedMsgIds.length > 300) {
+          db.processedMsgIds = db.processedMsgIds.slice(-200);
+        }
+        localStorage.setItem(STAFF_DB_KEY, JSON.stringify(db));
+      } catch (e) {
+        alert("Memori penyimpanan penuh. Gunakan foto berukuran lebih kecil.");
+      }
     }
 
-    async function pollOrders() {
-        try {
-            const res = await fetch('https://ntfy.sh/' + RELAY + '/json?poll=1&since=24h');
-            if (!res.ok) return;
-            const lines = (await res.text()).trim().split('\n').filter(Boolean);
-            let added = false;
-            lines.forEach(line => {
-                try {
-                    const env = JSON.parse(line);
-                    const msg = JSON.parse(env.message || '{}');
-                    if (msg.type === 'NEW_CUSTOMER_ORDER' && msg.booking && !pubData.bookings.some(b => b.id === msg.booking.id)) {
-                        pubData.bookings.unshift(msg.booking);
-                        added = true;
-                    }
-                } catch (err) {}
-            });
-            if (added) { saveAll(); renderAll(); }
-        } catch (e) {}
+    async function broadcastStateToClient() {
+      try {
+        await fetch(`https://ntfy.sh/${SYNC_CHANNEL}`, {
+          method: "POST",
+          body: JSON.stringify({
+            type: "STAFF_STATE_SYNC",
+            ts: Date.now(),
+            license: "Vroopz",
+            appPackage: "com.adminvilla.app",
+            villas: db.villas,
+            addons: db.addons,
+            payment: db.payment,
+            availability: db.availability
+          })
+        });
+      } catch (e) {}
     }
 
-    let pinEntry = '';
-    const staffPin = '1234';
-    function renderPin() {
-        document.getElementById('pin-dots').innerHTML = [0,1,2,3].map(i => '<div class="pin-dot ' + (i < pinEntry.length ? 'active' : '') + '"></div>').join('');
-    }
-    document.querySelectorAll('[data-pin]').forEach(b => b.addEventListener('click', () => {
-        const v = b.getAttribute('data-pin');
-        if (v === 'C') pinEntry = pinEntry.slice(0, -1);
-        else if (v === 'OK' || pinEntry.length === 3) {
-            if (v !== 'OK') pinEntry += v;
-            if (pinEntry === staffPin) { document.getElementById('lock-screen').classList.add('hidden'); pinEntry = ''; }
-            else { document.getElementById('pin-err').textContent = 'PIN Salah!'; pinEntry = ''; }
-        } else pinEntry += v;
-        renderPin();
-    }));
+    async function pollIncomingNotifications() {
+      try {
+        const res = await fetch(`https://ntfy.sh/${SYNC_CHANNEL}/json?poll=1&since=24h`);
+        if (!res.ok) return;
+        const text = await res.text();
+        const lines = text.trim().split("\n").filter(Boolean);
+        let hasUpdate = false;
 
-    let selectedCalVilla = pubData.villas[0] ? pubData.villas[0].id : 'v-1';
-    let uploadedPhotoData = '';
+        for (const line of lines) {
+          try {
+            const envelope = JSON.parse(line);
+            if (!envelope.id || db.processedMsgIds.includes(envelope.id)) continue;
+            db.processedMsgIds.push(envelope.id);
+
+            if (!envelope.message) continue;
+            const payload = JSON.parse(envelope.message);
+
+            if (payload.type === "NEW_BOOKING" && payload.booking) {
+              const b = payload.booking;
+              const existing = db.orders.find(o => o.id === b.id);
+              if (!existing) {
+                b.stage = "BOOKING";
+                db.orders.unshift(b);
+                hasUpdate = true;
+                showBanner("🆕", "Booking Baru Masuk!", `${b.customerName} — ${b.villaName} (${b.checkinDate})`);
+                playNotificationRingtone();
+              }
+            } else if (payload.type === "PAYMENT_CONFIRMED" && payload.booking) {
+              const b = payload.booking;
+              const targetStage = payload.payType === "LUNAS" ? "LUNAS" : "DP";
+              const idx = db.orders.findIndex(o => o.id === b.id);
+              if (idx >= 0) {
+                db.orders[idx].stage = targetStage;
+              } else {
+                b.stage = targetStage;
+                db.orders.unshift(b);
+              }
+              hasUpdate = true;
+              showBanner(
+                targetStage === "LUNAS" ? "✅" : "💳",
+                `Klaim ${targetStage} dari Tamu!`,
+                `${b.customerName} (${b.id}) — klik Konfirmasi di aplikasi.`
+              );
+              playNotificationRingtone();
+            }
+          } catch (_) {}
+        }
+
+        if (hasUpdate) {
+          saveDb();
+          renderAll();
+        }
+      } catch (e) {}
+    }
+
+    function manualSyncAll() {
+      pollIncomingNotifications();
+      broadcastStateToClient();
+      showBanner("🔄", "Sinkronisasi Selesai", "Data Admin Villa & website pelanggan telah diperbarui.");
+    }
+
+    function lockCalendarDatesForOrder(order) {
+      const nights = order.duration === "transit" ? 1 : parseInt(order.duration || "1", 10);
+      const start = new Date(order.checkinDate + "T00:00:00");
+      for (let i = 0; i < nights; i++) {
+        const d = new Date(start);
+        d.setDate(d.getDate() + i);
+        db.availability[`${order.villaId}_${d.toISOString().split("T")[0]}`] = "booked";
+      }
+      broadcastStateToClient();
+    }
+
+    function pressPin(digit) {
+      if (enteredPin.length >= 4) return;
+      enteredPin += digit;
+      updatePinDots();
+      if (enteredPin.length === 4) submitPin();
+    }
+    function clearPin() {
+      enteredPin = "";
+      updatePinDots();
+    }
+    function updatePinDots() {
+      const dots = document.getElementById("pinDots").children;
+      for (let i = 0; i < 4; i++) {
+        dots[i].className = i < enteredPin.length ? "w-3.5 h-3.5 rounded-full bg-emerald-400 scale-110 transition" : "w-3.5 h-3.5 rounded-full bg-slate-700";
+      }
+    }
+    function submitPin() {
+      if (enteredPin === db.pin) {
+        document.getElementById("pinScreen").classList.add("hidden");
+        enteredPin = "";
+        updatePinDots();
+      } else {
+        alert("PIN salah! Default PIN adalah 1234.");
+        clearPin();
+      }
+    }
+    function lockApp() {
+      enteredPin = "";
+      updatePinDots();
+      document.getElementById("pinScreen").classList.remove("hidden");
+    }
+
+    function switchMainTab(tab) {
+      ["orders", "calendar", "catalog", "settings"].forEach(t => {
+        document.getElementById(`tab-${t}`).classList.toggle("hidden", t !== tab);
+        const navBtn = document.getElementById(`nav-${t}`);
+        navBtn.className = t === tab
+          ? "py-2.5 rounded-full bg-slate-900 text-white text-[11px] font-extrabold transition"
+          : "py-2.5 rounded-full text-slate-600 hover:bg-slate-100 text-[11px] font-extrabold transition";
+      });
+    }
+
+    function switchOrderMenu(stage) {
+      activeOrderMenu = stage;
+      ["BOOKING", "DP", "LUNAS"].forEach(st => {
+        const btn = document.getElementById(`menuBtn-${st}`);
+        if (st === stage) {
+          const activeColor = st === "DP" ? "bg-amber-500 text-white" : st === "LUNAS" ? "bg-emerald-600 text-white" : "bg-slate-900 text-white";
+          btn.className = `py-2.5 px-2 rounded-xl text-xs font-extrabold transition flex items-center justify-center gap-1.5 shadow ${activeColor}`;
+        } else {
+          btn.className = "py-2.5 px-2 rounded-xl text-xs font-extrabold transition flex items-center justify-center gap-1.5 text-slate-600 hover:bg-slate-100";
+        }
+      });
+      renderOrders();
+    }
+
+    function formatRp(n) {
+      return "Rp " + Number(n || 0).toLocaleString("id-ID");
+    }
+
+    function renderOrders() {
+      const bookingList = db.orders.filter(o => (o.stage || "BOOKING") === "BOOKING");
+      const dpList = db.orders.filter(o => o.stage === "DP");
+      const lunasList = db.orders.filter(o => o.stage === "LUNAS");
+
+      document.getElementById("kpiBooking").textContent = bookingList.length;
+      document.getElementById("kpiDp").textContent = dpList.length;
+      document.getElementById("kpiLunas").textContent = lunasList.length;
+
+      document.getElementById("badge-BOOKING").textContent = bookingList.length;
+      document.getElementById("badge-DP").textContent = dpList.length;
+      document.getElementById("badge-LUNAS").textContent = lunasList.length;
+
+      const revenue = dpList.reduce((acc, o) => acc + (o.dpAmount || 0), 0) +
+                      lunasList.reduce((acc, o) => acc + (o.totalPrice || 0), 0);
+      document.getElementById("kpiRevenue").textContent = formatRp(revenue);
+
+      const list = activeOrderMenu === "BOOKING" ? bookingList : activeOrderMenu === "DP" ? dpList : lunasList;
+      const container = document.getElementById("ordersContainer");
+
+      if (!list.length) {
+        const emptyLabel = activeOrderMenu === "BOOKING"
+          ? "Belum ada booking baru yang menunggu."
+          : activeOrderMenu === "DP"
+          ? "Belum ada pesanan di menu DP."
+          : "Belum ada pesanan di menu Lunas.";
+        container.innerHTML = `<div class="panel-card p-8 text-center text-xs font-bold text-slate-400">${emptyLabel}</div>`;
+        return;
+      }
+
+      container.innerHTML = list.map(o => {
+        const badgeCls = o.stage === "LUNAS"
+          ? "bg-emerald-100 text-emerald-700"
+          : o.stage === "DP"
+          ? "bg-amber-100 text-amber-800"
+          : "bg-slate-100 text-slate-700";
+
+        const addonsHtml = (o.addons && o.addons.length)
+          ? `<div class="mt-2 bg-slate-50 p-2 rounded-xl text-[11px] text-slate-600"><span class="font-bold">Ekstra:</span> ${o.addons.map(a => `${a.name} (${a.qty}x)`).join(", ")}</div>`
+          : "";
+
+        let actionButtons = "";
+        if (o.stage === "BOOKING") {
+          actionButtons = `
+            <button type="button" onclick="moveOrderStage('${o.id}', 'DP')" class="flex-1 py-2 px-3 rounded-xl bg-amber-500 hover:bg-amber-600 text-white text-xs font-extrabold">
+              💳 Konfirmasi DP
+            </button>
+            <button type="button" onclick="moveOrderStage('${o.id}', 'LUNAS')" class="flex-1 py-2 px-3 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-extrabold">
+              ✅ Konfirmasi Lunas
+            </button>
+          `;
+        } else if (o.stage === "DP") {
+          actionButtons = `
+            <button type="button" onclick="moveOrderStage('${o.id}', 'LUNAS')" class="flex-1 py-2 px-3 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-extrabold">
+              ✅ Pelunasan (Pindah ke Lunas)
+            </button>
+          `;
+        }
+
+        const ownerWaMsg = encodeURIComponent(`Laporan Admin Villa (by Vroopz):\n• Kode: ${o.id} (${o.stage})\n• Villa: ${o.villaName}\n• Tamu: ${o.customerName} (${o.customerPhone})\n• Check-in: ${o.checkinDate} (${o.arrivalTime || '14:00 WIB'})\n• Total: ${formatRp(o.totalPrice)}`);
+
+        return `
+          <div class="panel-card p-4 space-y-3">
+            <div class="flex items-start justify-between gap-2">
+              <div>
+                <div class="flex items-center gap-2">
+                  <span class="text-xs font-extrabold text-slate-900">${o.id}</span>
+                  <span class="px-2 py-0.5 rounded-full text-[10px] font-extrabold ${badgeCls}">${o.stage}</span>
+                </div>
+                <h3 class="text-sm font-extrabold text-slate-900 mt-1">${o.villaName}</h3>
+                <p class="text-xs text-slate-600 font-semibold">${o.customerName} • <a href="https://wa.me/${(o.customerPhone || '').replace(/^0/, '62')}" target="_blank" rel="noopener" class="text-emerald-600 underline">${o.customerPhone}</a></p>
+              </div>
+              <div class="text-right">
+                <div class="text-sm font-extrabold text-slate-900">${formatRp(o.totalPrice)}</div>
+                <div class="text-[11px] font-bold text-amber-600">DP: ${formatRp(o.dpAmount)}</div>
+              </div>
+            </div>
+
+            <div class="grid grid-cols-2 sm:grid-cols-3 gap-2 text-[11px] bg-slate-50 p-2.5 rounded-xl border border-slate-100">
+              <div><span class="text-slate-400 block">Check-in</span><span class="font-bold text-slate-800">${o.checkinDate}</span></div>
+              <div><span class="text-slate-400 block">Jam Hadir</span><span class="font-bold text-emerald-700">${o.arrivalTime || '14:00 WIB'}</span></div>
+              <div><span class="text-slate-400 block">Durasi / Tamu</span><span class="font-bold text-slate-800">${o.durationLabel} • ${o.guests} Org</span></div>
+            </div>
+
+            ${addonsHtml}
+
+            <div class="flex flex-wrap items-center gap-2 pt-1">
+              ${actionButtons}
+              <a href="https://wa.me/6289601196227?text=${ownerWaMsg}" target="_blank" rel="noopener" class="py-2 px-3 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-800 text-xs font-bold">
+                📲 Lapor Owner
+              </a>
+              <button type="button" onclick="deleteOrder('${o.id}')" class="py-2 px-3 rounded-xl bg-rose-50 hover:bg-rose-100 text-rose-600 text-xs font-bold">
+                Hapus
+              </button>
+            </div>
+          </div>
+        `;
+      }).join("");
+    }
+
+    function moveOrderStage(orderId, targetStage) {
+      const idx = db.orders.findIndex(o => o.id === orderId);
+      if (idx < 0) return;
+      db.orders[idx].stage = targetStage;
+      lockCalendarDatesForOrder(db.orders[idx]);
+      saveDb();
+      switchOrderMenu(targetStage);
+    }
+
+    function deleteOrder(orderId) {
+      if (!confirm("Hapus data pesanan ini?")) return;
+      db.orders = db.orders.filter(o => o.id !== orderId);
+      saveDb();
+      renderOrders();
+    }
+
+    function shiftCalendarMonth(delta) {
+      calMonthOffset += delta;
+      renderStaffCalendar();
+    }
+
+    function renderStaffCalendar() {
+      const sel = document.getElementById("calVillaSelect");
+      const currentVal = sel.value;
+      sel.innerHTML = db.villas.map(v => `<option value="${v.id}">${v.name}</option>`).join("");
+      if (currentVal && db.villas.some(v => v.id === currentVal)) {
+        sel.value = currentVal;
+      }
+
+      const villaId = sel.value || db.villas[0]?.id;
+      const grid = document.getElementById("staffCalendarGrid");
+      grid.innerHTML = "";
+
+      const now = new Date();
+      const todayStr = `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, "0")}-${String(now.getDate()).padStart(2, "0")}`;
+
+      const targetDate = new Date(now.getFullYear(), now.getMonth() + calMonthOffset, 1);
+      const year = targetDate.getFullYear();
+      const month = targetDate.getMonth();
+
+      const monthNames = [
+        "Januari", "Februari", "Maret", "April", "Mei", "Juni",
+        "Juli", "Agustus", "September", "Oktober", "November", "Desember"
+      ];
+      document.getElementById("calMonthTitle").textContent = `${monthNames[month]} ${year}`;
+
+      const firstWeekday = targetDate.getDay();
+      const totalDays = new Date(year, month + 1, 0).getDate();
+
+      for (let b = 0; b < firstWeekday; b++) {
+        const blank = document.createElement("div");
+        blank.className = "min-h-[58px]";
+        grid.appendChild(blank);
+      }
+
+      for (let day = 1; day <= totalDays; day++) {
+        const dStr = `${year}-${String(month + 1).padStart(2, "0")}-${String(day).padStart(2, "0")}`;
+        const key = `${villaId}_${dStr}`;
+        const st = db.availability[key] || "free";
+        const isPast = dStr < todayStr;
+        const isToday = dStr === todayStr;
+
+        const cls = st === "busy" ? "day-busy" : st === "booked" ? "day-booked" : isPast ? "day-past" : "day-free";
+        const label = st === "busy" ? "Penuh" : st === "booked" ? "Booked" : "Kosong";
+
+        const cell = document.createElement("div");
+        cell.className = `cal-day-box ${cls} ${isToday ? "ring-2 ring-slate-900" : ""}`;
+        cell.onclick = () => {
+          const next = st === "free" ? "busy" : st === "busy" ? "booked" : "free";
+          if (next === "free") delete db.availability[key];
+          else db.availability[key] = next;
+          saveDb();
+          renderStaffCalendar();
+          broadcastStateToClient();
+        };
+        cell.innerHTML = `
+          <span class="text-sm font-extrabold leading-none">${day}</span>
+          <span class="text-[9px] font-bold leading-none mt-1">${label}</span>
+        `;
+        grid.appendChild(cell);
+      }
+    }
+
+    function resetAllCalendar() {
+      if (!confirm("Kosongkan semua jadwal kalender sehingga semua tanggal di website menjadi hijau?")) return;
+      db.availability = {};
+      saveDb();
+      renderStaffCalendar();
+      broadcastStateToClient();
+    }
+
+    function renderStaffCatalog() {
+      const vList = document.getElementById("staffVillaList");
+      vList.innerHTML = db.villas.map(v => `
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 p-3.5 rounded-2xl bg-slate-50 border border-slate-200">
+          <div class="flex items-center gap-3">
+            <img src="${v.photos?.[0] || ''}" class="w-16 h-16 rounded-xl object-cover bg-slate-200 shrink-0" />
+            <div>
+              <h4 class="text-sm font-extrabold text-slate-900">${v.name}</h4>
+              <p class="text-xs text-slate-500">Weekday: ${formatRp(v.priceWeekday)} • Weekend: ${formatRp(v.priceWeekend)}</p>
+              <span class="text-[11px] text-emerald-700 font-bold">${(v.photos || []).length} Foto • Maks ${v.maxGuests} Tamu</span>
+            </div>
+          </div>
+          <div class="flex gap-2">
+            <button type="button" onclick="openVillaEditor('${v.id}')" class="px-3 py-1.5 rounded-xl bg-slate-900 text-white text-xs font-bold">Edit</button>
+            <button type="button" onclick="deleteVilla('${v.id}')" class="px-3 py-1.5 rounded-xl bg-rose-50 text-rose-600 text-xs font-bold">Hapus</button>
+          </div>
+        </div>
+      `).join("");
+
+      const aList = document.getElementById("staffAddonList");
+      aList.innerHTML = db.addons.map(a => `
+        <div class="flex items-center justify-between bg-slate-50 px-3.5 py-2.5 rounded-xl border border-slate-200 text-xs">
+          <div>
+            <span class="font-extrabold text-slate-800">${a.name}</span>
+            <span class="block text-[11px] text-emerald-600 font-bold">${formatRp(a.price)} (${a.unit || 'item'})</span>
+          </div>
+          <button type="button" onclick="deleteExtraItem('${a.id}')" class="px-2.5 py-1 rounded-lg bg-rose-50 text-rose-600 font-bold">Hapus</button>
+        </div>
+      `).join("");
+    }
+
+    function openVillaEditor(villaId = "") {
+      tempUploadPhotos = [];
+      document.getElementById("editVillaId").value = villaId;
+      if (villaId) {
+        const v = db.villas.find(x => x.id === villaId);
+        document.getElementById("villaEditorTitle").textContent = "Edit Villa";
+        document.getElementById("editVillaName").value = v.name;
+        document.getElementById("editVillaLoc").value = v.location;
+        document.getElementById("editVillaMax").value = v.maxGuests;
+        document.getElementById("editVillaWd").value = v.priceWeekday;
+        document.getElementById("editVillaWe").value = v.priceWeekend;
+        document.getElementById("editVillaTr").value = v.priceTransit;
+        document.getElementById("editVillaBed").value = v.bedrooms;
+        document.getElementById("editVillaBath").value = v.bathrooms;
+        document.getElementById("editVillaDesc").value = v.desc;
+        document.getElementById("editVillaFac").value = (v.facilities || []).join(", ");
+        tempUploadPhotos = [...(v.photos || [])];
+      } else {
+        document.getElementById("villaEditorTitle").textContent = "Tambah Villa Baru";
+        document.getElementById("editVillaName").value = "";
+        document.getElementById("editVillaDesc").value = "";
+        document.getElementById("editVillaFac").value = "Private Pool, WiFi, Karaoke, Alat BBQ";
+      }
+      renderTempVillaPhotos();
+      document.getElementById("villaEditorModal").classList.remove("hidden");
+    }
+
+    function closeVillaEditor() {
+      document.getElementById("villaEditorModal").classList.add("hidden");
+    }
+
+    function renderTempVillaPhotos() {
+      document.getElementById("editVillaPhotoPreview").innerHTML = tempUploadPhotos.map((src, idx) => `
+        <div class="relative shrink-0">
+          <img src="${src}" class="w-16 h-16 rounded-xl object-cover border border-slate-200" />
+          <button type="button" onclick="tempUploadPhotos.splice(${idx},1);renderTempVillaPhotos()" class="absolute -top-1 -right-1 w-5 h-5 rounded-full bg-rose-600 text-white text-[10px] font-bold">✕</button>
+        </div>
+      `).join("");
+    }
+
+    function compressImageFile(file, maxW = 800, quality = 0.72) {
+      return new Promise(resolve => {
+        const reader = new FileReader();
+        reader.onload = ev => {
+          const img = new Image();
+          img.onload = () => {
+            const scale = Math.min(1, maxW / img.width);
+            const canvas = document.createElement("canvas");
+            canvas.width = img.width * scale;
+            canvas.height = img.height * scale;
+            const ctx = canvas.getContext("2d");
+            ctx.drawImage(img, 0, 0, canvas.width, canvas.height);
+            resolve(canvas.toDataURL("image/jpeg", quality));
+          };
+          img.src = ev.target.result;
+        };
+        reader.readAsDataURL(file);
+      });
+    }
+
+    async function handleVillaPhotosUpload(e) {
+      const files = Array.from(e.target.files || []);
+      for (const f of files) {
+        const compressed = await compressImageFile(f, 800, 0.72);
+        tempUploadPhotos.push(compressed);
+      }
+      renderTempVillaPhotos();
+    }
+
+    function saveVillaForm(e) {
+      e.preventDefault();
+      const id = document.getElementById("editVillaId").value || ("v" + Date.now());
+      const obj = {
+        id,
+        name: document.getElementById("editVillaName").value.trim(),
+        location: document.getElementById("editVillaLoc").value.trim(),
+        maxGuests: parseInt(document.getElementById("editVillaMax").value || "20", 10),
+        priceWeekday: parseInt(document.getElementById("editVillaWd").value || "2000000", 10),
+        priceWeekend: parseInt(document.getElementById("editVillaWe").value || "3000000", 10),
+        priceTransit: parseInt(document.getElementById("editVillaTr").value || "1200000", 10),
+        bedrooms: parseInt(document.getElementById("editVillaBed").value || "3", 10),
+        bathrooms: parseInt(document.getElementById("editVillaBath").value || "2", 10),
+        desc: document.getElementById("editVillaDesc").value.trim(),
+        facilities: document.getElementById("editVillaFac").value.split(",").map(s => s.trim()).filter(Boolean),
+        photos: tempUploadPhotos.length ? tempUploadPhotos : DEFAULT_VILLAS[0].photos
+      };
+
+      const idx = db.villas.findIndex(v => v.id === id);
+      if (idx >= 0) db.villas[idx] = obj;
+      else db.villas.push(obj);
+
+      saveDb();
+      closeVillaEditor();
+      renderStaffCatalog();
+      renderStaffCalendar();
+      broadcastStateToClient();
+    }
+
+    function deleteVilla(id) {
+      if (!confirm("Hapus villa ini dari katalog?")) return;
+      db.villas = db.villas.filter(v => v.id !== id);
+      saveDb();
+      renderStaffCatalog();
+      renderStaffCalendar();
+      broadcastStateToClient();
+    }
+
+    function addExtraItem(e) {
+      e.preventDefault();
+      const name = document.getElementById("newAddonName").value.trim();
+      const price = parseInt(document.getElementById("newAddonPrice").value || "0", 10);
+      const unit = document.getElementById("newAddonUnit").value.trim() || "per item";
+      if (!name || price <= 0) return;
+
+      db.addons.push({ id: "ext_" + Date.now(), name, price, unit });
+      document.getElementById("newAddonName").value = "";
+      document.getElementById("newAddonPrice").value = "";
+      document.getElementById("newAddonUnit").value = "";
+      saveDb();
+      renderStaffCatalog();
+      broadcastStateToClient();
+    }
+
+    function deleteExtraItem(id) {
+      db.addons = db.addons.filter(a => a.id !== id);
+      saveDb();
+      renderStaffCatalog();
+      broadcastStateToClient();
+    }
+
+    function renderSettings() {
+      document.getElementById("setWaAdmin").value = db.payment.waAdmin || OWNER_WA_DEFAULT;
+      document.getElementById("setWaProvider").value = db.payment.waGatewayProvider || "callmebot";
+      document.getElementById("setWaApiKey").value = db.payment.waApiKey || "";
+      document.getElementById("setWaWebhook").value = db.payment.waWebhookUrl || "";
+
+      const qImg = document.getElementById("previewQrisImg");
+      const qEmpty = document.getElementById("previewQrisEmpty");
+      if (db.payment.qrisImage) {
+        qImg.src = db.payment.qrisImage;
+        qImg.classList.remove("hidden");
+        qEmpty.classList.add("hidden");
+      } else {
+        qImg.classList.add("hidden");
+        qEmpty.classList.remove("hidden");
+      }
+
+      document.getElementById("staffBankList").innerHTML = (db.payment.banks || []).map((b, i) => `
+        <div class="flex items-center justify-between bg-slate-50 px-3.5 py-2.5 rounded-xl border border-slate-200 text-xs">
+          <div>
+            <span class="font-extrabold text-slate-900">${b.bank} — ${b.number}</span>
+            <span class="block text-[11px] text-slate-500">a.n. ${b.holder}</span>
+          </div>
+          <button type="button" onclick="deleteBankAccount(${i})" class="px-2.5 py-1 rounded-lg bg-rose-50 text-rose-600 font-bold">Hapus</button>
+        </div>
+      `).join("");
+
+      document.getElementById("ringtonePreset").value = db.ringtonePreset || "chime";
+    }
+
+    async function handleUploadQris(e) {
+      const file = e.target.files?.[0];
+      if (!file) return;
+      const compressed = await compressImageFile(file, 520, 0.8);
+      db.payment.qrisImage = compressed;
+      saveDb();
+      renderSettings();
+      broadcastStateToClient();
+      showBanner("💳", "QRIS Diperbarui", "Gambar QRIS baru sudah aktif di website pelanggan.");
+    }
+
+    function removeQris() {
+      db.payment.qrisImage = "";
+      saveDb();
+      renderSettings();
+      broadcastStateToClient();
+    }
+
+    function savePaymentSettings() {
+      db.payment.waAdmin = document.getElementById("setWaAdmin").value.trim() || OWNER_WA_DEFAULT;
+      db.payment.waGatewayProvider = document.getElementById("setWaProvider").value;
+      db.payment.waApiKey = document.getElementById("setWaApiKey").value.trim();
+      db.payment.waWebhookUrl = document.getElementById("setWaWebhook").value.trim();
+      saveDb();
+      broadcastStateToClient();
+      showBanner("✅", "Pengaturan Disimpan", "Konfigurasi WhatsApp otomatis berhasil disinkronkan ke web booking.");
+    }
+
+    function addBankAccount(e) {
+      e.preventDefault();
+      const bank = document.getElementById("newBankName").value.trim().toUpperCase();
+      const number = document.getElementById("newBankNum").value.trim();
+      const holder = document.getElementById("newBankHolder").value.trim();
+      db.payment.banks.push({ bank, number, holder });
+      document.getElementById("newBankName").value = "";
+      document.getElementById("newBankNum").value = "";
+      document.getElementById("newBankHolder").value = "";
+      saveDb();
+      renderSettings();
+      broadcastStateToClient();
+    }
+
+    function deleteBankAccount(idx) {
+      db.payment.banks.splice(idx, 1);
+      saveDb();
+      renderSettings();
+      broadcastStateToClient();
+    }
+
+    function saveRingtonePreset() {
+      db.ringtonePreset = document.getElementById("ringtonePreset").value;
+      saveDb();
+    }
+
+    function uploadCustomRingtone(e) {
+      const file = e.target.files?.[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = ev => {
+        db.customRingtoneData = ev.target.result;
+        db.ringtonePreset = "custom";
+        document.getElementById("ringtonePreset").value = "custom";
+        saveDb();
+        playNotificationRingtone();
+      };
+      reader.readAsDataURL(file);
+    }
+
+    function playNotificationRingtone() {
+      if (db.ringtonePreset === "custom" && db.customRingtoneData) {
+        const audio = new Audio(db.customRingtoneData);
+        audio.play().catch(() => {});
+        return;
+      }
+      try {
+        const ctx = new (window.AudioContext || window.webkitAudioContext)();
+        const now = ctx.currentTime;
+        const notes = db.ringtonePreset === "alert" ? [880, 1174, 880, 1174]
+                    : db.ringtonePreset === "bell" ? [1046, 1318]
+                    : [587, 784, 1046];
+        notes.forEach((freq, i) => {
+          const osc = ctx.createOscillator();
+          const gain = ctx.createGain();
+          osc.type = "sine";
+          osc.frequency.setValueAtTime(freq, now + i * 0.16);
+          gain.gain.setValueAtTime(0.25, now + i * 0.16);
+          gain.gain.exponentialRampToValueAtTime(0.001, now + i * 0.16 + 0.35);
+          osc.connect(gain);
+          gain.connect(ctx.destination);
+          osc.start(now + i * 0.16);
+          osc.stop(now + i * 0.16 + 0.36);
+        });
+      } catch (e) {}
+    }
+
+    function changeStaffPin() {
+      const np = document.getElementById("newPinInput").value.trim();
+      if (!/^\d{4}$/.test(np)) {
+        alert("PIN harus terdiri dari 4 digit angka.");
+        return;
+      }
+      db.pin = np;
+      saveDb();
+      document.getElementById("newPinInput").value = "";
+      alert("PIN berhasil diubah!");
+    }
+
+    function showBanner(icon, title, desc) {
+      document.getElementById("bannerIcon").textContent = icon;
+      document.getElementById("bannerTitle").textContent = title;
+      document.getElementById("bannerDesc").textContent = desc;
+      const b = document.getElementById("liveBanner");
+      b.classList.remove("hidden");
+      clearTimeout(window._bannerTimer);
+      window._bannerTimer = setTimeout(hideBanner, 5500);
+    }
+
+    function hideBanner() {
+      document.getElementById("liveBanner").classList.add("hidden");
+    }
 
     function renderAll() {
-        const orders = pubData.bookings.filter(b => Number(b.grandTotal) > 0);
-        const gross = orders.reduce((s, b) => s + Number(b.grandTotal || 0), 0);
-        document.getElementById('kpi-orders').textContent = orders.length;
-        document.getElementById('kpi-gross').textContent = fmtRp(gross);
-        document.getElementById('kpi-profit').textContent = fmtRp(orders.reduce((s, b) => s + Number(b.dpAmount || 0), 0));
-
-        document.getElementById('orders-container').innerHTML = orders.length ? orders.map(b =>
-            '<div class="item-box">' +
-                '<strong>' + b.id + ' — ' + b.villaName + ' (' + b.status + ')</strong>' +
-                '<div style="font-size:0.8rem;">👤 ' + b.guestName + ' (' + b.guestWa + ') • 📅 ' + b.checkIn + ' s/d ' + b.checkOut + ' • Total: ' + fmtRp(b.grandTotal) + '</div>' +
-                '<div style="display:flex; gap:6px; flex-wrap:wrap;">' +
-                    '<button type="button" class="btn btn-primary" data-dp="' + b.id + '">✓ Konfirmasi DP</button>' +
-                    '<a href="' + waUrl(b.guestWa, 'Halo ' + b.guestName + ', booking ' + b.id + ' di ' + b.villaName + ' terkonfirmasi!') + '" target="_blank" class="btn btn-outline">💬 WA Tamu</a>' +
-                    '<button type="button" class="btn btn-danger" data-del-ord="' + b.id + '">✕ Hapus</button>' +
-                '</div>' +
-            '</div>'
-        ).join('') : '<div style="color:var(--text-muted); font-size:0.84rem;">Belum ada pesanan masuk.</div>';
-
-        const sel = document.getElementById('cal-villa-select');
-        sel.innerHTML = pubData.villas.map(v => '<option value="' + v.id + '" ' + (v.id === selectedCalVilla ? 'selected' : '') + '>' + v.name + '</option>').join('');
-        const now = new Date();
-        const yr = now.getFullYear(), mo = now.getMonth(), daysInMo = new Date(yr, mo + 1, 0).getDate();
-        let cells = '';
-        for (let d = 1; d <= daysInMo; d++) {
-            const dStr = yr + '-' + pad(mo + 1) + '-' + pad(d);
-            const rec = pubData.bookings.find(b => b.villaId === selectedCalVilla && dStr >= b.checkIn && dStr < b.checkOut);
-            const cls = rec ? (rec.isManualBlock ? 'd-full' : 'd-booked') : 'd-free';
-            cells += '<div class="cal-day ' + cls + '" data-cal-day="' + dStr + '">' + d + '</div>';
-        }
-        document.getElementById('cal-months-grid').innerHTML = '<div class="cal-grid">' + cells + '</div>';
-
-        document.getElementById('villas-admin-list').innerHTML = pubData.villas.map(v =>
-            '<div class="item-box" style="flex-direction:row; justify-content:space-between; align-items:center;">' +
-                '<div><strong>' + v.name + '</strong> (' + v.area + ') — WD ' + fmtRp(v.priceWd) + '</div>' +
-                '<button type="button" class="btn btn-primary" data-edit-v="' + v.id + '">✏️ Edit</button>' +
-            '</div>'
-        ).join('');
+      renderOrders();
+      renderStaffCalendar();
+      renderStaffCatalog();
+      renderSettings();
     }
 
-    document.addEventListener('click', async e => {
-        const dpId = e.target.getAttribute('data-dp');
-        if (dpId) { const b = pubData.bookings.find(x => x.id === dpId); if (b) { b.status = 'DP Lunas'; saveAll(); renderAll(); await pushCloud(); } }
-        const delId = e.target.getAttribute('data-del-ord');
-        if (delId) { pubData.bookings = pubData.bookings.filter(x => x.id !== delId); saveAll(); renderAll(); await pushCloud(); }
-        const calDay = e.target.getAttribute('data-cal-day');
-        if (calDay) {
-            const ex = pubData.bookings.find(b => b.villaId === selectedCalVilla && calDay >= b.checkIn && calDay < b.checkOut);
-            if (!ex) pubData.bookings.push({ id: 'BLK-' + Date.now(), villaId: selectedCalVilla, checkIn: calDay, checkOut: plusDays(calDay, 1), grandTotal: 0, status: 'Penuh', isManualBlock: true });
-            else if (ex.isManualBlock) { ex.isManualBlock = false; ex.status = 'Sudah Dibooking'; }
-            else pubData.bookings = pubData.bookings.filter(x => x.id !== ex.id);
-            saveAll(); renderAll(); await pushCloud();
-        }
-        const editV = e.target.getAttribute('data-edit-v');
-        if (editV) {
-            const v = pubData.villas.find(x => x.id === editV);
-            if (v) {
-                document.getElementById('ed-id').value = v.id;
-                document.getElementById('ed-name').value = v.name;
-                document.getElementById('ed-area').value = v.area;
-                document.getElementById('ed-wd-sell').value = v.priceWd;
-                document.getElementById('ed-we-sell').value = v.priceWe;
-                document.getElementById('ed-dp').value = v.dpFee;
-                document.getElementById('form-villa-editor').classList.remove('hidden');
-            }
-        }
-    });
+    loadDb();
+    renderAll();
+    broadcastStateToClient();
+    pollIncomingNotifications();
+    setInterval(pollIncomingNotifications, 6000);
 
-    document.querySelectorAll('[data-tab]').forEach(btn => btn.addEventListener('click', () => {
-        document.querySelectorAll('.nav-btn').forEach(b => b.classList.remove('active'));
-        document.querySelectorAll('.tab-sec').forEach(s => s.classList.add('hidden'));
-        btn.classList.add('active');
-        document.getElementById('tab-' + btn.getAttribute('data-tab')).classList.remove('hidden');
-    }));
-
-    document.getElementById('cal-villa-select').addEventListener('change', e => { selectedCalVilla = e.target.value; renderAll(); });
-    document.getElementById('btn-reset-cal').addEventListener('click', async () => { pubData.bookings = []; saveAll(); renderAll(); await pushCloud(); });
-    document.getElementById('btn-new-villa').addEventListener('click', () => { document.getElementById('ed-id').value = 'v-' + Date.now(); document.getElementById('ed-name').value = ''; document.getElementById('form-villa-editor').classList.remove('hidden'); });
-    document.getElementById('btn-close-ed').addEventListener('click', () => document.getElementById('form-villa-editor').classList.add('hidden'));
-    document.getElementById('ed-photo-file').addEventListener('change', e => {
-        const f = e.target.files[0]; if (!f) return;
-        const r = new FileReader(); r.onload = ev => { uploadedPhotoData = ev.target.result; }; r.readAsDataURL(f);
-    });
-    document.getElementById('form-villa-editor').addEventListener('submit', async e => {
-        e.preventDefault();
-        const id = document.getElementById('ed-id').value;
-        const idx = pubData.villas.findIndex(v => v.id === id);
-        const existingPhotos = idx >= 0 ? pubData.villas[idx].photos : [];
-        const obj = {
-            id, name: document.getElementById('ed-name').value, area: document.getElementById('ed-area').value,
-            priceWd: Number(document.getElementById('ed-wd-sell').value), priceWe: Number(document.getElementById('ed-we-sell').value),
-            dpFee: Number(document.getElementById('ed-dp').value), capacity: 15, bedrooms: 3, bathrooms: 3, active: true,
-            photos: uploadedPhotoData ? [{ url: uploadedPhotoData }, ...existingPhotos] : existingPhotos
+    let deferredAndroidPrompt = null;
+    (function setupAndroidBuildManifest() {
+      try {
+        const svgIcon = `<svg xmlns="http://www.w3.org/2000/svg" width="512" height="512" viewBox="0 0 512 512">
+          <defs><linearGradient id="g" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#10b981"/><stop offset="100%" stop-color="#064e3b"/></linearGradient></defs>
+          <rect width="512" height="512" rx="115" fill="url(#g)"/>
+          <text x="50%" y="54%" dominant-baseline="middle" text-anchor="middle" fill="#ffffff" font-family="sans-serif" font-size="210" font-weight="900">AV</text>
+        </svg>`;
+        const iconUrl = "data:image/svg+xml;charset=UTF-8," + encodeURIComponent(svgIcon);
+        const manifest = {
+          id: "com.adminvilla.app",
+          name: "Admin Villa",
+          short_name: "Admin Villa",
+          description: "Aplikasi Staf & Broker Admin Villa (com.adminvilla.app) — Licensed by Vroopz",
+          start_url: window.location.href,
+          display: "standalone",
+          orientation: "portrait",
+          background_color: "#0f172a",
+          theme_color: "#0f172a",
+          icons: [
+            { src: iconUrl, sizes: "192x192", type: "image/svg+xml", purpose: "any maskable" },
+            { src: iconUrl, sizes: "512x512", type: "image/svg+xml", purpose: "any maskable" }
+          ]
         };
-        if (idx >= 0) pubData.villas[idx] = obj; else pubData.villas.push(obj);
-        uploadedPhotoData = '';
-        saveAll(); document.getElementById('form-villa-editor').classList.add('hidden'); renderAll(); await pushCloud();
+        const blob = new Blob([JSON.stringify(manifest)], { type: "application/manifest+json" });
+        document.getElementById("androidManifestLink").href = URL.createObjectURL(blob);
+
+        if ("serviceWorker" in navigator && window.location.protocol.startsWith("http")) {
+          const swCode = `
+            const CACHE_NAME = 'com-adminvilla-app-v1';
+            self.addEventListener('install', e => { self.skipWaiting(); });
+            self.addEventListener('activate', e => { e.waitUntil(self.clients.claim()); });
+            self.addEventListener('fetch', e => {
+              if (e.request.method !== 'GET') return;
+              e.respondWith(fetch(e.request).catch(() => caches.match(e.request)));
+            });
+          `;
+          const swBlob = new Blob([swCode], { type: "application/javascript" });
+          navigator.serviceWorker.register(URL.createObjectURL(swBlob)).catch(() => {});
+        }
+      } catch (e) {}
+    })();
+
+    window.addEventListener("beforeinstallprompt", e => {
+      e.preventDefault();
+      deferredAndroidPrompt = e;
+      const btn = document.getElementById("btnInstallAndroid");
+      if (btn) btn.classList.remove("hidden");
     });
 
-    document.getElementById('btn-backup').addEventListener('click', () => {
-        const blob = new Blob([JSON.stringify({ pubData, privData }, null, 2)], { type: 'application/json' });
-        const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = 'puncakstay-backup.json'; a.click();
-    });
-    document.getElementById('restore-input').addEventListener('change', e => {
-        const f = e.target.files[0]; if (!f) return;
-        const r = new FileReader(); r.onload = ev => { const p = JSON.parse(ev.target.result); if (p.pubData) pubData = p.pubData; saveAll(); renderAll(); }; r.readAsText(f);
-    });
-
-    document.getElementById('btn-sync').addEventListener('click', async () => { await pollOrders(); await pushCloud(); });
-    document.getElementById('btn-lock').addEventListener('click', () => { pinEntry = ''; renderPin(); document.getElementById('lock-screen').classList.remove('hidden'); });
-
-    renderPin(); renderAll(); pollOrders(); setInterval(pollOrders, 12000);
-})();
-</script>
+    function triggerAndroidInstall() {
+      if (!deferredAndroidPrompt) {
+        alert("Ketuk menu titik tiga (⋮) di Chrome Android lalu pilih 'Tambahkan ke Layar Utama / Install App'.");
+        return;
+      }
+      deferredAndroidPrompt.prompt();
+      deferredAndroidPrompt.userChoice.finally(() => {
+        deferredAndroidPrompt = null;
+        const btn = document.getElementById("btnInstallAndroid");
+        if (btn) btn.classList.add("hidden");
+      });
+    }
+  </script>
+</body>
+</html>
