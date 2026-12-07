@@ -1,56 +1,68 @@
 name: Build Admin Villa APK (com.adminvilla.app)
-​on:
-push:
-branches: [ main, master ]
-workflow_dispatch:
-​permissions:
-contents: write
-​jobs:
-build-android-apk:
-runs-on: ubuntu-latest
-steps:
-- name: Checkout repository
-uses: actions/checkout@v4
-​- name: Setup Node.js 22
-uses: actions/setup-node@v4
-with:
-node-version: "22"
-​- name: Setup Java 21
-uses: actions/setup-java@v4
-with:
-distribution: "temurin"
-java-version: "21"
-​- name: Prepare Web Assets and Config
-run: |
-mkdir -p www
-if [ -f "staff-admin.html" ]; then
-cp staff-admin.html www/index.html
-elif [ -f "index.html" ]; then
-cp index.html www/index.html
-else
-echo "ERROR: File staff-admin.html atau index.html tidak ditemukan"
-exit 1
-fi
-printf '%s\n' '{"name":"admin-villa-app","version":"1.0.0","dependencies":{"@capacitor/core":"^7.0.0","@capacitor/android":"^7.0.0"},"devDependencies":{"@capacitor/cli":"^7.0.0"}}' > package.json
-printf '%s\n' '{"appId":"com.adminvilla.app","appName":"Admin Villa","webDir":"www","server":{"androidScheme":"https","cleartext":true}}' > capacitor.config.json
-​- name: Install Capacitor and Build APK
-run: |
-npm install --no-audit --no-fund
-rm -rf android
-npx cap add android
-npx cap sync android
-cd android
-chmod +x gradlew
-./gradlew assembleDebug
-cp app/build/outputs/apk/debug/app-debug.apk ../Admin-Villa-com.adminvilla.app.apk
-​- name: Upload APK Artifact
-uses: actions/upload-artifact@v4
-with:
-name: Admin-Villa-APK
-path: Admin-Villa-com.adminvilla.app.apk
-​- name: Publish Direct APK to GitHub Releases
-env:
-GH_TOKEN: {{ github.token }}
-run: |
-TAG_NAME="apk-build-{{ github.run_number }}"
-gh release create "TAG_NAME" Admin-Villa-com.adminvilla.app.apk --title "Admin Villa APK #{{ github.run_number }}" --notes "Package: com.adminvilla.app"
+
+on:
+  push:
+    branches: [ main, master ]
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  build-android-apk:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js 22
+        uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+
+      - name: Setup Java 21
+        uses: actions/setup-java@v4
+        with:
+          distribution: "temurin"
+          java-version: "21"
+
+      - name: Prepare Web Assets and Config
+        run: |
+          mkdir -p www
+          if [ -f "staff-admin.html" ]; then
+            cp staff-admin.html www/index.html
+          elif [ -f "index.html" ]; then
+            cp index.html www/index.html
+          else
+            echo "ERROR: File staff-admin.html atau index.html tidak ditemukan"
+            exit 1
+          fi
+          printf '%s\n' '{"name":"admin-villa-app","version":"1.0.0","dependencies":{"@capacitor/core":"^7.0.0","@capacitor/android":"^7.0.0"},"devDependencies":{"@capacitor/cli":"^7.0.0"}}' > package.json
+          printf '%s\n' '{"appId":"com.adminvilla.app","appName":"Admin Villa","webDir":"www","server":{"androidScheme":"https","cleartext":true}}' > capacitor.config.json
+
+      - name: Install Capacitor and Build APK
+        run: |
+          npm install --no-audit --no-fund
+          rm -rf android
+          npx cap add android
+          npx cap sync android
+          cd android
+          chmod +x gradlew
+          ./gradlew assembleDebug
+          cp app/build/outputs/apk/debug/app-debug.apk ../Admin-Villa-com.adminvilla.app.apk
+
+      - name: Upload APK Artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: Admin-Villa-APK
+          path: Admin-Villa-com.adminvilla.app.apk
+
+      - name: Publish Direct APK to GitHub Releases
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          TAG_NAME="apk-build-${{ github.run_number }}"
+          gh release create "$TAG_NAME" Admin-Villa-com.adminvilla.app.apk \
+            --title "Admin Villa APK #${{ github.run_number }}" \
+            --notes "Package: com.adminvilla.app"
