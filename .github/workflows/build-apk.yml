@@ -20,7 +20,7 @@ uses: actions/setup-java@v4
 with:
 distribution: "temurin"
 java-version: "21"
-​- name: Prepare Web Assets and Config Files
+​- name: Prepare Web Assets and Config
 run: |
 mkdir -p www
 if [ -f "staff-admin.html" ]; then
@@ -28,34 +28,12 @@ cp staff-admin.html www/index.html
 elif [ -f "index.html" ]; then
 cp index.html www/index.html
 else
-echo "ERROR: File staff-admin.html atau index.html tidak ditemukan!"
+echo "ERROR: File staff-admin.html atau index.html tidak ditemukan"
 exit 1
 fi
-​cat << 'EOF' > package.json
-{
-"name": "admin-villa-app",
-"version": "1.0.0",
-"dependencies": {
-"@capacitor/core": "^7.0.0",
-"@capacitor/android": "^7.0.0"
-},
-"devDependencies": {
-"@capacitor/cli": "^7.0.0"
-}
-}
-EOF
-​cat << 'EOF' > capacitor.config.json
-{
-"appId": "com.adminvilla.app",
-"appName": "Admin Villa",
-"webDir": "www",
-"server": {
-"androidScheme": "https",
-"cleartext": true
-}
-}
-EOF
-​- name: Install Capacitor and Build Debug APK
+printf '%s\n' '{"name":"admin-villa-app","version":"1.0.0","dependencies":{"@capacitor/core":"^7.0.0","@capacitor/android":"^7.0.0"},"devDependencies":{"@capacitor/cli":"^7.0.0"}}' > package.json
+printf '%s\n' '{"appId":"com.adminvilla.app","appName":"Admin Villa","webDir":"www","server":{"androidScheme":"https","cleartext":true}}' > capacitor.config.json
+​- name: Install Capacitor and Build APK
 run: |
 npm install --no-audit --no-fund
 rm -rf android
@@ -75,6 +53,4 @@ env:
 GH_TOKEN: {{ github.token }}
 run: |
 TAG_NAME="apk-build-{{ github.run_number }}"
-gh release create "TAG_NAME" Admin-Villa-com.adminvilla.app.apk \
---title "Admin Villa APK (com.adminvilla.app) #{{ github.run_number }}" 
---notes "Developer: Vroopz | Package: com.adminvilla.app | Build #${{ github.run_number }}"
+gh release create "TAG_NAME" Admin-Villa-com.adminvilla.app.apk --title "Admin Villa APK #{{ github.run_number }}" --notes "Package: com.adminvilla.app"
