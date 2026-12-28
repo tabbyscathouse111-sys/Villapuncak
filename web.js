@@ -21,10 +21,12 @@ async function sync() {
     online = true;
     if (cloud?.villas) {
       data = { settings: { ...SEED.settings, ...cloud.settings }, villas: Object.values(cloud.villas).map(fixVilla), addons: Object.values(cloud.addons || {}), booked: cloud.booked || {} };
-      store.set('vp_public', data);
+      store.set('vp_public', { ...data, villas: data.villas.map(stripPhotos) });
     }
   } catch (_) { online = false; }
-  if (!['INPUT', 'SELECT', 'TEXTAREA'].includes(document.activeElement?.tagName)) render();
+  const redraw = () => { if (!['INPUT', 'SELECT', 'TEXTAREA'].includes(document.activeElement?.tagName)) render(); };
+  redraw();
+  if (await loadPhotos(data.villas)) redraw();
 }
 const durationSelect = (id) => `<select id="${id}">${[['transit', 'Transit'], ...Array.from({ length: 14 }, (_, i) => [String(i + 1), `${i + 1} malam`])].map(([k, l]) => `<option value="${k}" ${k === dur ? 'selected' : ''}>${l}</option>`).join('')}</select>`;
 

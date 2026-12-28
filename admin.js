@@ -7,7 +7,17 @@ const STATUS = ['Baru', 'DP Lunas', 'Lunas', 'Selesai', 'Batal'];
 const LOCKING = ['DP Lunas', 'Lunas', 'Selesai'];
 const tone = { Baru: 'warn', 'DP Lunas': 'ok', Lunas: 'ok', Selesai: '', Batal: 'bad' };
 
-const cache = () => store.set('vp_admin', db);
+const cache = () => store.set('vp_admin', { ...db, villas: db.villas.map(stripPhotos) });
+// Unggah foto baru ke node terpisah, lalu simpan data villa yang ringan
+async function saveVillaCloud(v) {
+  for (const p of v.photos) if (!p.ref && p.url?.startsWith('data:')) {
+    const ref = uid('p');
+    await write(`photos/${v.id}/${ref}`, p.url);
+    await idb('readwrite', (s) => s.put(p.url, ref)).catch(() => {});
+    p.ref = ref;
+  }
+  await write('public/villas/' + v.id, stripPhotos(v));
+}
 const villa = (id) => db.villas.find((v) => v.id === id);
 const orders = () => Object.values(db.orders).sort((a, b) => b.createdAt - a.createdAt);
 
@@ -58,7 +68,7 @@ async function sync(manual) {
       db.settings = { ...SEED.settings }; db.villas = SEED.villas.map(fixVilla); db.addons = SEED.addons;
       await write('public/settings', db.settings);
       await write('public/addons', db.addons);
-      for (const v of db.villas) await write('public/villas/' + v.id, v);
+      for (const v of db.villas) await saveVillaCloud(v);
     } else {
       db.settings = { ...SEED.settings, ...pub.settings };
       db.villas = Object.values(pub.villas).map(fixVilla);
@@ -77,6 +87,7 @@ async function sync(manual) {
       await write('inbox/' + key, null);
       if (!manual) toast(`Masuk: ${x.type === 'survey' ? 'jadwal survey' : x.type === 'paid' ? 'konfirmasi bayar' : 'pesanan baru'}`);
     }
+    await loadPhotos(db.villas);
     cache();
     $('sub').textContent = 'Tersambung · ' + new Date().toLocaleTimeString('id-ID', { hour: '2-digit', minute: '2-digit' });
     if (manual) toast('Data terbaru.');
@@ -320,7 +331,9 @@ wire({
       facilities: $('vFac').value.split(',').map((s) => s.trim()).filter(Boolean), description: $('vDesc').value.trim(), photos, active: $('vActive').checked };
     if (!v.name || !v.priceWd || !v.priceWe) return toast('Nama dan harga jual wajib diisi.');
     const deal = { nettTransit: num($('vNtr').value), nettWd: num($('vNwd').value), nettWe: num($('vNwe').value), owner: $('vOwner').value.trim(), ownerWa: $('vOwnerWa').value.trim() };
-    await write('public/villas/' + id, v); await write('private/deals/' + id, deal);
+    const removed = (villa(id)?.photos || []).filter((p) => p.ref && !v.photos.some((x) => x.ref === p.ref));
+    await saveVillaCloud(v); await write('private/deals/' + id, deal);
+    for (const p of removed) await write(`photos/${id}/${p.ref}`, null);
     const i = db.villas.findIndex((x) => x.id === id);
     if (i >= 0) db.villas[i] = v; else db.villas.push(v);
     db.deals[id] = deal; cache(); closeSheet(); render(); toast('Villa disimpan.');
@@ -329,7 +342,7 @@ wire({
     if (orders().some((o) => o.villaId === id)) return toast('Ada riwayat pesanan. Sembunyikan saja villanya.');
     if (db.villas.length === 1) return toast('Minimal satu villa. Edit saja villa ini.');
     if (!confirm('Hapus villa ini?')) return;
-    for (const path of ['public/villas/', 'public/booked/', 'private/deals/', 'private/blocks/']) await write(path + id, null);
+    for (const path of ['photos/', 'public/villas/', 'public/booked/', 'private/deals/', 'private/blocks/']) await write(path + id, null);
     db.villas = db.villas.filter((v) => v.id !== id); cache(); closeSheet(); render();
   },
   async saveSettings() {
@@ -360,7 +373,7 @@ document.addEventListener('change', async (e) => {
       await write('public/settings', b.settings);
       await write('public/addons', b.addons || []);
       for (const v of db.villas) if (!b.villas.some((x) => x.id === v.id)) await write('public/villas/' + v.id, null);
-      for (const v of b.villas) await write('public/villas/' + v.id, v);
+      for (const v of b.villas) await saveVillaCloud(fixVilla(v));
       for (const o of Object.values(b.orders)) await putOrder(o);
       for (const k of ['surveys', 'expenses', 'deals', 'blocks']) for (const [id, x] of Object.entries(b[k] || {})) await write(`private/${k}/${id}`, x);
       await sync();
@@ -375,5 +388,6 @@ document.addEventListener('change', async (e) => {
   }
 });
 render();
+loadPhotos(db.villas).then((changed) => changed && render());
 if (auth) sync(); else $('login').classList.add('open');
 setInterval(() => { if (!document.hidden && !$('modal').classList.contains('open')) sync(); }, 20000);

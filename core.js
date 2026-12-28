@@ -1,9 +1,9 @@
 'use strict';
 // Bagian bersama aplikasi Broker/Website dan Admin
 const FB = {
-  db: 'https://elfgo-lock-default-rtdb.asia-southeast1.firebasedatabase.app/vpuncak',
-  key: 'AIzaSyCxexgXO9RfSNxtJeEQBdgYoWR5GjyBm4c',
-  adminUid: '1G6dsaYNZgY8tiT0nhWLMpXDhnr1',
+  db: 'https://villa-c7f85-default-rtdb.asia-southeast1.firebasedatabase.app/vpuncak',
+  key: 'AIzaSyDLSdTcJ6-J3N-R9XLGTs5A3joevRJhbVI',
+  adminUid: 'MawHi0PNsvbyB8C4VqPGuVUXhD93',
 };
 const $ = (id) => document.getElementById(id);
 const esc = (v) => String(v ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
@@ -95,6 +95,26 @@ async function fbFetch(path, options = {}, token = '') {
   const res = await fetch(`${FB.db}/${path}.json${token ? '?auth=' + token : ''}`, options);
   if (!res.ok) throw new Error(res.status === 401 || res.status === 403 ? 'denied' : 'net');
   return res.json();
+}
+
+// Foto unggahan disimpan terpisah, diunduh sekali lalu disimpan di perangkat (hemat kuota)
+let photoDb;
+function idb(mode, run) {
+  photoDb ||= new Promise((ok, no) => { const r = indexedDB.open('vp_photos', 1); r.onupgradeneeded = () => r.result.createObjectStore('p'); r.onsuccess = () => ok(r.result); r.onerror = () => no(r.error); });
+  return photoDb.then((d) => new Promise((ok, no) => { const r = run(d.transaction('p', mode).objectStore('p')); r.onsuccess = () => ok(r.result); r.onerror = () => no(r.error); }));
+}
+const stripPhotos = (v) => ({ ...v, photos: v.photos.map((p) => (p.ref ? { ref: p.ref } : { url: p.url })) });
+async function loadPhotos(villas) {
+  let changed = false;
+  for (const v of villas) for (const p of v.photos) {
+    if (!p.ref || p.url) continue;
+    try {
+      let url = await idb('readonly', (s) => s.get(p.ref)).catch(() => null);
+      if (!url) { url = await fbFetch(`photos/${v.id}/${p.ref}`); if (url) await idb('readwrite', (s) => s.put(url, p.ref)).catch(() => {}); }
+      if (url) { p.url = url; changed = true; }
+    } catch (_) { /* dicoba lagi saat sinkron berikutnya */ }
+  }
+  return changed;
 }
 
 let toastTimer;
