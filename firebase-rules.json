@@ -1,0 +1,87 @@
+"vpuncak": {
+  "public": {
+    ".read": true,
+    ".write": "auth != null && auth.uid === '1G6dsaYNZgY8tiT0nhWLMpXDhnr1'"
+  },
+  "private": {
+    ".read": "auth != null && auth.uid === '1G6dsaYNZgY8tiT0nhWLMpXDhnr1'",
+    ".write": "auth != null && auth.uid === '1G6dsaYNZgY8tiT0nhWLMpXDhnr1'"
+  },
+  "voucher": {
+    ".write": "auth != null && auth.uid === '1G6dsaYNZgY8tiT0nhWLMpXDhnr1'",
+    "$code": {
+      ".read": true
+    }
+  },
+  "inbox": {
+    ".read": "auth != null && auth.uid === '1G6dsaYNZgY8tiT0nhWLMpXDhnr1'",
+    ".write": "auth != null && auth.uid === '1G6dsaYNZgY8tiT0nhWLMpXDhnr1'",
+    "$id": {
+      ".write": "!data.exists() && newData.exists()",
+      ".validate": "newData.hasChildren(['type','guestName','guestWa','checkIn','createdAt'])",
+      "type": {
+        ".validate": "newData.val() === 'order' || newData.val() === 'survey' || newData.val() === 'paid'"
+      },
+      "code": {
+        ".validate": "newData.isString() && newData.val().length <= 14"
+      },
+      "claim": {
+        ".validate": "newData.isString() && newData.val().length <= 5"
+      },
+      "villaId": {
+        ".validate": "newData.isString() && newData.val().length <= 40"
+      },
+      "villaName": {
+        ".validate": "newData.isString() && newData.val().length <= 80"
+      },
+      "guestName": {
+        ".validate": "newData.isString() && newData.val().length <= 60"
+      },
+      "guestWa": {
+        ".validate": "newData.isString() && newData.val().length <= 18"
+      },
+      "note": {
+        ".validate": "newData.isString() && newData.val().length <= 200"
+      },
+      "checkIn": {
+        ".validate": "newData.isString() && newData.val().length <= 10"
+      },
+      "checkOut": {
+        ".validate": "newData.isString() && newData.val().length <= 10"
+      },
+      "time": {
+        ".validate": "newData.isString() && newData.val().length <= 5"
+      },
+      "addons": {
+        ".validate": "newData.isString() && newData.val().length <= 300"
+      },
+      "promo": {
+        ".validate": "newData.isString() && newData.val().length <= 20"
+      },
+      "brokerName": {
+        ".validate": "newData.isString() && newData.val().length <= 60"
+      },
+      "brokerWa": {
+        ".validate": "newData.isString() && newData.val().length <= 18"
+      },
+      "qty": {
+        ".validate": "newData.isNumber() && newData.val() >= 0"
+      },
+      "total": {
+        ".validate": "newData.isNumber() && newData.val() >= 0"
+      },
+      "markup": {
+        ".validate": "newData.isNumber() && newData.val() >= 0"
+      },
+      "transit": {
+        ".validate": "newData.isBoolean()"
+      },
+      "createdAt": {
+        ".validate": "newData.val() === now"
+      },
+      "$lain": {
+        ".validate": false
+      }
+    }
+  }
+}
